@@ -1,0 +1,47 @@
+{
+  "name": "e-Biblia · Estudio bíblico",
+  "short_name": "e-Biblia",
+  "description": "Biblia de estudio: versiones, Strong, referencias cruzadas, notas, estudios y módulos de e-Sword.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F6F9",
+  "theme_color": "#1E3A5F",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./#mas",
+      "accept": {
+        "application/x-sqlite3": [
+          ".bblx",
+          ".cmtx",
+          ".dctx",
+          ".bbli",
+          ".cmti",
+          ".dcti",
+          ".mapx",
+          ".topx",
+          ".devx"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="config.js?v=977897"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e-Biblia · Estudio bíblico</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1E3A5F">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sereno y de estudio, como una mesa de trabajo pastoral.
+   IDEA: la Biblia de estudio abierta: texto al centro, notas y concordancia al margen.
+   PICTURE: el propio texto bíblico en columna amplia, con paneles de estudio al lado.
+   COLOUR/TYPE: paleta SkyNet Genesis (azul #1E3A5F, verde azulado #2563A8); Barlow Condensed, Public Sans, Source Serif para la Escritura.
+   LAYOUT: barra blanca arriba; lector + panel de estudio; en celular, panel como hoja inferior y menú abajo. */
+:root{color-scheme:light;--az:#1E3A5F;--az2:#2B5C8A;--vd:#2563A8;--vd2:#1D4F86;--wa:#1F8A4C;--bg:#F4F6F9;--sf:#FFFFFF;--tx:#1F2937;--ts:#64748B;--bd:#E2E8F0;--s1:#EEF2F7;--s2:#E8F0FB}
+*{box-sizing:border-box;min-width:0}
+
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+input,select,textarea,button{font:inherit;color:var(--tx)}
+input,select,textarea{background:#fff;color-scheme:light;border:1px solid var(--bd);border-radius:10px;padding:9px 11px;font-size:16px;min-height:44px}
+textarea{width:100%;min-height:120px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #2563A855;outline-offset:1px;border-color:var(--vd)}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);background:#fff}
+button{cursor:pointer;border:1px solid var(--bd);background:#fff;border-radius:10px;padding:9px 14px;min-height:44px;font-weight:600}
+.btn{background:var(--vd);border-color:var(--vd);color:#fff}.btn:hover{background:var(--vd2)}
+.btn2{background:var(--s1);border-color:var(--s1);color:var(--az)}
+.ico{padding:8px 12px;min-width:44px}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;color:var(--az);line-height:1.1;margin:0 0 .4em}
+h2{font-size:30px}h3{font-size:21px}
+.muted{color:var(--ts);font-size:14px}
+header{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 2px 12px #1E3A5F1a;display:flex;align-items:center;gap:14px;padding:8px max(2vw,12px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none}
+.brand svg{width:38px;height:38px;flex:none}
+.brand b{font:700 25px/1 "Barlow Condensed";color:var(--az)}.brand small{display:block;font:600 11px/1.2 "Public Sans";color:var(--ts)}
+#goref{display:flex;gap:6px;flex:1;max-width:360px}#goref input{flex:1}
+nav.top{display:flex;gap:4px;margin-left:auto}
+nav button{border:0;background:none;color:var(--ts)}nav button.on{background:var(--s2);color:var(--vd2)}
+main{padding:14px max(2vw,12px) 30px;max-width:1500px;margin:auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:16px}
+/* lector */
+#leer.on{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:start}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.seg{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;border-radius:0;font-size:14px;padding:8px 11px}.seg button.on{background:var(--az);color:#fff}
+#texto{font:19px/1.75 "Source Serif 4",Georgia,serif;padding:20px clamp(16px,3vw,40px)}
+#texto h2{font-size:34px;margin-bottom:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}.cols .colh{font:700 13px "Public Sans";color:var(--ts);border-bottom:1px solid var(--bd);margin-bottom:6px}
+.v{border-radius:6px;padding:1px 3px;cursor:pointer;transition:background .15s}
+.v:hover{background:var(--s1)}.v.sel{outline:2px solid var(--vd);background:var(--s2)}
+.v sup{font:700 11px "Public Sans";color:var(--vd2);margin-right:3px}
+.v .mk{font-size:12px;color:var(--az2);margin-left:2px}
+.h1{background:#FFF1A8}.h2{background:#CFF1E8}.h3{background:#D6E7FA}.h4{background:#FBD9E4}.h5{background:#E8DDF8}
+.w{cursor:pointer;border-bottom:1px dotted #2563A888}.w:hover{background:var(--s2)}
+.sn{font:600 10px "Public Sans";color:var(--az2);vertical-align:super;margin-left:1px}
+.nav2{display:flex;justify-content:space-between;margin-top:18px}
+/* vista e-Sword (computador) */
+#eLib,.epane{display:none}
+#leer.esw.on{grid-template-columns:180px minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:minmax(0,56fr) minmax(0,44fr);grid-template-areas:"lib bib com" "lib dic edi";gap:8px;align-items:stretch;height:calc(100vh - 84px)}
+main:has(#leer.esw.on){max-width:none;padding:8px 10px 0}
+body:has(#leer.esw.on) footer{display:none}
+#leer.esw #panel{display:none}
+#leer.esw #eLib{grid-area:lib;display:block;overflow:auto;padding:0}
+#leer.esw #eBib{grid-area:bib;display:flex;flex-direction:column;min-height:0;background:var(--sf);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+#leer.esw #eBib .tools{margin:0;padding:6px;gap:4px;background:var(--s1);border-bottom:1px solid var(--bd)}
+#leer.esw #eBib .tools select,#leer.esw #eBib .tools button{font-size:13px;padding:5px 8px;min-height:0}
+#leer.esw #eBib .seg button{padding:5px 8px}
+#leer.esw #texto{flex:1;overflow:auto;min-height:0;border:0;border-radius:0;padding:12px 20px}
+#leer.esw #texto h2{font-size:24px;margin-bottom:8px}
+#leer.esw #eCom{grid-area:com}#leer.esw #eDic{grid-area:dic}#leer.esw #eEdi{grid-area:edi}
+#leer.esw .epane{display:flex;flex-direction:column;min-height:0;padding:0;overflow:hidden;border-radius:12px}
+.epane .pbody{flex:1;overflow:auto;min-height:0;padding:10px 12px}
+.etabs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;background:var(--s1);border-bottom:1px solid var(--bd);padding:4px 6px}
+.etabs,.lh{font-family:"Public Sans",Arial,sans-serif}.etabs b{font:700 13px "Public Sans",Arial,sans-serif;color:var(--az);margin-right:8px}
+.etabs button{border:1px solid transparent;background:none;font-size:12px;padding:3px 8px;border-radius:6px;color:var(--ts)}
+.etabs button.on{background:#fff;border-color:var(--bd);color:var(--az);font-weight:700}
+.lh{position:sticky;top:0;background:var(--s1);font:700 13px "Public Sans";color:var(--az);padding:8px 10px;border-bottom:1px solid var(--bd);z-index:1}
+.eb{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:3px 10px;min-height:0;height:auto;line-height:1.45;font-size:13px;font-weight:500;color:var(--tx)}
+.eb:hover{background:var(--s2)}.eb.on{background:var(--az);color:#fff;font-weight:700}
+.ecaps{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:4px 8px 8px;background:var(--s2)}
+.ecaps button{font-size:12px;padding:3px 0;min-height:0;border:1px solid var(--bd);background:#fff;border-radius:4px}.ecaps button.on{background:var(--vd);color:#fff}
+.esep{font:700 11px "Public Sans";color:var(--ts);padding:8px 10px 2px;text-transform:uppercase;letter-spacing:.05em}
+#leer.esw .epane .btn,#leer.esw .epane .btn2,#leer.esw .epane button.btn2{font-size:13px;padding:5px 10px;min-height:0}
+#leer.esw .epane h3{font-size:17px;margin:4px 0 6px}#leer.esw .epane .sw button{width:26px;height:26px}
+#leer.esw .etabs button{min-height:0}
+#catal .item{gap:10px}#catal .item>button,#catal .item>.chip{flex:none;white-space:nowrap}
+.ay{border-top:1px solid var(--bd);padding:6px 0}.ay summary{cursor:pointer;font-weight:700;color:var(--az);padding:4px 0}.ay p,.ay ol{margin:6px 0 4px;font-size:15px}.ay ol{padding-left:20px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.mgrid button{border:1px solid var(--bd);border-radius:10px;background:#fff;padding:6px;cursor:pointer;text-align:center;font-size:13px}.mgrid img{width:100%;height:110px;object-fit:cover;border-radius:6px;display:block;margin-bottom:4px}
+#ayudaInst{scroll-margin-top:140px}
+/* panel */
+#panel{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;padding:0}
+.tabs{display:flex;border-bottom:1px solid var(--bd);position:sticky;top:0;background:#fff;z-index:2}
+.tabs button{flex:1;border:0;border-radius:0;border-bottom:3px solid transparent;color:var(--ts);font-size:14px;white-space:nowrap;padding-left:6px;padding-right:6px}
+@media(max-width:700px){.tabs button{font-size:13px;padding-left:3px;padding-right:3px}}
+.tabs button.on{color:var(--vd2);border-color:var(--vd)}
+.pbody{padding:14px 16px}
+.cmp{border-left:3px solid var(--s1);padding:4px 10px;margin:8px 0;font:16px/1.6 "Source Serif 4",serif}.cmp b{font:700 12px "Public Sans";color:var(--az);display:block}
+.xr{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--bd);border-radius:0;padding:8px 2px;font-weight:400;font-size:14px;line-height:1.4}
+.xr b{color:var(--az2)}.xr:hover{background:var(--s1)}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.sw button{width:36px;height:36px;min-height:0;padding:0;border-radius:50%}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--s2);color:var(--vd2);border-radius:20px;padding:3px 10px;font-size:13px;font-weight:600;margin:2px;border:0;min-height:0}
+.ent .lem{font:600 30px/1.2 "Times New Roman",serif;color:var(--tx)}
+.empty{color:var(--ts);text-align:center;padding:26px 10px;font-size:15px}
+.close{display:none}
+/* listas */
+.grid2{display:grid;grid-template-columns:330px minmax(0,1fr);gap:14px;align-items:start}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.res{padding:10px 4px;border-bottom:1px solid var(--bd);cursor:pointer;font:16px/1.55 "Source Serif 4",serif}.res:hover{background:var(--s1)}
+.res b{font:700 13px "Public Sans";color:var(--az2);margin-right:6px}
+mark{background:#FFE58A;border-radius:3px;padding:0 1px}
+.item{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--bd);cursor:pointer}.item:hover{background:var(--s1)}
+.item.on{background:var(--s2)}
+.bar{height:10px;background:var(--s1);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--vd)}
+.day{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--bd)}
+.day a{color:var(--az2);font-weight:600;cursor:pointer;text-decoration:underline}
+.hero{background:linear-gradient(120deg,var(--az),var(--az2));color:#fff;border-radius:18px;padding:clamp(20px,4vw,40px);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h2{color:#fff;font-size:clamp(30px,4vw,46px)}
+.hero blockquote{margin:0;font:clamp(19px,2.2vw,24px)/1.5 "Source Serif 4",serif}
+.hero .ref{font-weight:700;color:#BFD3EE;margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.kpi{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px 14px}.kpi b{display:block;font:700 30px "Barlow Condensed";color:var(--az)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--az);color:#fff;font-weight:700;font-size:16px;padding:14px 22px;border-radius:14px;box-shadow:0 8px 24px #0003;display:none;z-index:60;max-width:90vw;text-align:center}
+#modal{position:fixed;inset:0;background:#1F293766;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#modal .card{max-width:560px;width:100%;max-height:90vh;overflow:auto;position:relative}
+.mcerrar{position:sticky;top:0;float:right;margin:-6px -6px 0 8px;width:40px;height:40px;min-height:0;border-radius:20px;background:var(--s1);border:0;font-size:18px;color:var(--az);z-index:2;cursor:pointer}
+#bcta{white-space:nowrap}
+.il{display:flex;flex-wrap:wrap;gap:4px 6px;margin:6px 0 14px;padding:8px;background:var(--s1);border-radius:10px}
+.il.he{direction:rtl}
+.iw{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:4px 6px;border-radius:8px;background:#fff;border:1px solid var(--bd);cursor:pointer;font:13px/1.3 "Public Sans",sans-serif;direction:ltr}
+.iw:hover{border-color:var(--vd)}
+.iw .o{font:22px/1.4 "SBL Hebrew","Ezra SIL","Times New Roman",serif;color:var(--az)}
+.iw .t{color:var(--ts);font-size:12px;font-style:italic}.iw .g{color:var(--tx);font-weight:600;text-align:center;max-width:120px}.iw .n{color:var(--vd);font-size:11px}
+#texto.inter .v{display:block;margin-bottom:4px}
+.mapa{width:100%;height:auto;border-radius:10px;background:#D6E6F5;border:1px solid var(--bd);display:block}
+.mapa .land{fill:#F4F6F9;stroke:#9FB3C8;stroke-width:.6}.mapa .lake{fill:#D6E6F5;stroke:#9FB3C8;stroke-width:.4}.mapa .riv{fill:none;stroke:#8DB3DA;stroke-width:.8}
+.mapa circle{fill:var(--vd);stroke:#fff;stroke-width:1.2;cursor:pointer}.mapa circle.on{fill:#D97706}.mapa text{font:600 11px "Public Sans",sans-serif;fill:var(--az);paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none}
+.lugar{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--bd);background:none;padding:8px 2px;cursor:pointer;font:inherit}
+.lugar:hover{background:var(--s2)}
+.per{border:1px solid var(--bd);border-radius:10px;padding:10px;margin:8px 0;background:#fff}.per b{color:var(--az)}
+.lnk{border:0;background:none;color:var(--vd);cursor:pointer;padding:0 2px;font:inherit;text-decoration:underline}
+footer{text-align:center;color:var(--ts);font-size:13px;padding:20px 12px 90px;border-top:1px solid var(--bd);margin-top:20px}
+footer a{color:var(--az2)}
+nav.bot{display:none}
+#carga{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:90;font-weight:600;color:var(--az)}
+
+.lock{font-size:12px;background:#FFF4D6;color:#8A5A00;border-radius:12px;padding:1px 8px;font-weight:700;margin-left:4px}
+.plan{border:2px solid var(--vd);border-radius:18px;padding:18px;background:linear-gradient(180deg,#fff,#E8F0FB)}
+.precio{font:700 44px/1 "Barlow Condensed";color:var(--az)}
+.ok li{margin:4px 0}.ok{padding-left:0;list-style:none}
+.links a{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--bd);border-radius:12px;margin:8px 0;text-decoration:none;color:var(--tx);font-weight:600;background:#fff}
+.links a:hover{background:var(--s1)}.links small{display:block;font-weight:400;color:var(--ts)}
+.v.lee{background:#FFE58A}
+#imgv{width:100%;max-width:420px;border-radius:12px;display:block;margin:10px auto;box-shadow:0 6px 20px #0002}
+@media(max-width:1000px){
+ #leer.on{display:block}
+ #panel{position:fixed;left:0;right:0;bottom:64px;top:auto;max-height:62vh;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px #0003;display:none;z-index:30}
+ #panel.abre{display:block}.close{display:inline-block}
+ .grid2{grid-template-columns:1fr}
+ .hero{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ nav.top{display:none}
+ nav.bot{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -2px 12px #1E3A5F22;z-index:40;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ nav.bot button{flex:1;flex-direction:column;display:flex;align-items:center;font-size:11px;padding:4px;gap:0}
+ nav.bot button span{font-size:20px;line-height:1.1}
+ #goref{max-width:none;order:3;flex-basis:100%}
+ header{gap:8px}header .brand small{display:none}#binst,#bcta{padding:6px 10px;min-height:38px;font-size:14px}#bcta{max-width:130px;overflow:hidden;text-overflow:ellipsis}
+ #texto{font-size:18px;padding:14px}
+ .cols{grid-template-columns:1fr;gap:4px}.cols .colh{margin-top:10px}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ h2{font-size:26px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="carga"><svg width="64" height="64" viewBox="0 0 200 200"><use href="#logo"/></svg>Abriendo la Biblia…</div>
+<svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 200 200"><rect x="4" y="4" width="192" height="192" rx="46" fill="#1E3A4C"/><g stroke="#FFFFFF" stroke-linecap="round"><polygon points="100,42 150.2,71 150.2,129 100,158 49.8,129 49.8,71" fill="none" stroke-opacity=".35" stroke-width="4"/><path d="M100 100L100 42M100 100L150.2 71M100 100L150.2 129M100 100L100 158M100 100L49.8 129M100 100L49.8 71" stroke-width="6"/></g><g fill="#FFFFFF"><circle cx="150.2" cy="71" r="10"/><circle cx="150.2" cy="129" r="10"/><circle cx="100" cy="158" r="10"/><circle cx="49.8" cy="129" r="10"/><circle cx="49.8" cy="71" r="10"/></g><circle cx="100" cy="42" r="13" fill="#E0A21A"/><circle cx="100" cy="100" r="20" fill="#E0A21A"/></symbol></svg>
+
+<header>
+ <a class="brand" href="#inicio"><svg viewBox="0 0 200 200"><use href="#logo"/></svg><span><b>e-Biblia</b><small>Estudio bíblico · SkyNet Genesis</small></span></a>
+ <form id="goref"><input id="refin" placeholder="Ir a… ej. Juan 3:16, Sal 23, Ro 8" aria-label="Ir a una cita"><button class="btn">Ir</button></form>
+ <button class="btn2" id="binst" style="display:none">⬇ Instalar</button>
+ <button class="btn2" id="bcta" style="display:none"></button>
+ <nav class="top" id="navt"></nav>
+</header>
+
+<main>
+ <section class="view" id="v-inicio"></section>
+
+ <section class="view" id="leer">
+  <nav id="eLib" class="card" aria-label="Libros"></nav>
+  <div id="eBib">
+   <div class="tools">
+    <select id="selLibro" aria-label="Libro"></select>
+    <select id="selCap" aria-label="Capítulo"></select>
+    <button class="ico" id="prev" title="Capítulo anterior">‹</button><button class="ico" id="next" title="Capítulo siguiente">›</button>
+    <div class="seg" id="segVer"></div>
+    <select id="selPar" aria-label="Versión en paralelo"></select>
+    <label class="row muted" id="lblStrong" title="Números Strong en la KJV"><input type="checkbox" id="chkStrong"> Strong</label>
+    <a href="#mas" onclick="event.preventDefault();verAyuda()" title="Cómo instalar más Biblias, comentarios, diccionarios y mapas" style="display:inline-flex;align-items:center;text-decoration:none;border-radius:10px;padding:8px 12px;font-weight:600;font-size:14px;background:var(--s2);color:var(--az)">＋ Biblias</a><button class="btn2" id="besw" title="Ver todo a la vez, como en e-Sword">▦ Vista e-Sword</button><button class="btn2" id="bmapa" title="Mapa de los lugares del capítulo">🗺 Mapa</button><button class="btn2" id="bper" title="Personas del capítulo">👥 Personas</button>
+    <button class="btn2" id="binter" title="Ver el texto en hebreo o griego, palabra por palabra">אΩ Original</button>
+    <button class="btn2" id="bvoz" title="Escuchar el capítulo">🔊 Escuchar</button><select id="selVel" aria-label="Velocidad de lectura" title="Velocidad"><option value=".8">0,8×</option><option value="1">1×</option><option value="1.2">1,2×</option><option value="1.4">1,4×</option></select><select id="selTim" aria-label="Temporizador" title="Seguir leyendo y apagar después de"><option value="0">Solo este capítulo</option><option value="15">Seguir 15 min</option><option value="30">Seguir 30 min</option><option value="60">Seguir 1 hora</option></select>
+    <button class="ico" id="fmenos" title="Letra más pequeña">A−</button><button class="ico" id="fmas" title="Letra más grande">A+</button>
+   </div>
+   <article class="card" id="texto"></article>
+  </div>
+  <aside class="card" id="panel">
+   <div class="tabs"><button data-t="vers" class="on">Versículo</button><button data-t="dicc">Diccionario</button><button data-t="nota">Nota</button><button data-t="lug">Mapa</button><button data-t="per">Personas</button><button class="close ico" id="cerrarP" aria-label="Cerrar">✕</button></div>
+   <div class="pbody" id="pbody"></div>
+  </aside>
+  <section id="eCom" class="card epane"><div class="etabs"><b>Comentarios</b><button data-e="vers" class="on">Versículo y referencias</button><button data-e="lug">Mapa</button><button data-e="per">Personas</button></div><div class="pbody" id="eC"></div></section>
+  <section id="eDic" class="card epane"><div class="etabs"><b>Diccionarios</b><button class="on">Strong hebreo y griego</button></div><div class="pbody" id="eD"></div></section>
+  <section id="eEdi" class="card epane"><div class="etabs"><b>Editor</b><button data-n="nota" class="on">Notas de estudio</button><button data-n="diario">Diario</button></div><div class="pbody" id="eN"></div></section>
+ </section>
+
+ <section class="view" id="v-buscar">
+  <div class="grid2">
+   <form class="card" id="fbus">
+    <h2>Buscar en la Biblia</h2>
+    <p class="muted">Escriba palabras, una frase o un número Strong (H430, G26).</p>
+    <input id="q" placeholder="ej. fe esperanza amor" style="width:100%"><br><br>
+    <label class="muted">Modo</label>
+    <select id="qm" style="width:100%"><option value="todas">Todas las palabras</option><option value="frase">Frase exacta</option><option value="alguna">Alguna de las palabras</option></select><br><br>
+    <label class="muted">Dónde</label>
+    <select id="qa" style="width:100%"><option value="all">Toda la Biblia</option><option value="at">Antiguo Testamento</option><option value="nt">Nuevo Testamento</option><option value="lib">Solo el libro actual</option></select><br><br>
+    <label class="muted">Versión</label>
+    <select id="qv" style="width:100%"></select><br><br>
+    <label class="row muted"><input type="checkbox" id="qp"> Palabra completa</label><br>
+    <button class="btn" style="width:100%">Buscar</button>
+    <div id="qlib" style="margin-top:14px"></div>
+   </form>
+   <div class="card"><div id="qres"><div class="empty">Los resultados aparecen aquí. Toque uno para abrirlo en el lector.</div></div></div>
+  </div>
+ </section>
+
+ <section class="view" id="v-estudios">
+  <div class="grid2">
+   <div class="card">
+    <h2>Mis estudios</h2>
+    <p class="muted">Bosquejos, sermones y estudios con sus citas. Se guardan en este equipo.</p>
+    <button class="btn" id="nuevoE" style="width:100%">＋ Nuevo estudio</button>
+    <div id="listaE" style="margin-top:10px"></div>
+   </div>
+   <div class="card" id="editE"></div>
+  </div>
+ </section>
+
+ <section class="view" id="v-biblioteca"></section>
+ <section class="view" id="v-planes"></section>
+ <section class="view" id="v-herr"></section>
+ <section class="view" id="v-mas"></section>
+</main>
+
+<nav class="bot" id="navb"></nav>
+<footer>
+ <p id="sgacc" style="margin:0 0 6px"></p>
+ <p><b>e-Biblia</b> es una aplicación de <b>SkyNet Genesis</b> · contacto@skynetgenesis.com · WhatsApp <a href="https://wa.me/573044375758">304 437 5758</a></p>
+ <p>Textos de dominio público: Reina-Valera 1909, Reina-Valera 1865, King James (1769) y Berean Standard Bible. Diccionario Strong: Open Scriptures (CC BY-SA). Interlineal, léxicos y personajes: <a href="https://STEPBible.github.io/STEPBible-Data">STEPBible.org / Tyndale House</a> (CC BY 4.0). Ubicaciones de lugares: OpenBible.info (CC BY 4.0); mapa base: Natural Earth. Referencias cruzadas: OpenBible.info (CC BY).</p>
+</footer>
+<div id="toast" role="status"></div>
+<div id="modal"><div class="card" id="mbody"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const LIB=[["Génesis","Gn"],["Éxodo","Ex"],["Levítico","Lv"],["Números","Nm"],["Deuteronomio","Dt"],["Josué","Jos"],["Jueces","Jue"],["Rut","Rt"],["1 Samuel","1S"],["2 Samuel","2S"],["1 Reyes","1R"],["2 Reyes","2R"],["1 Crónicas","1Cr"],["2 Crónicas","2Cr"],["Esdras","Esd"],["Nehemías","Neh"],["Ester","Est"],["Job","Job"],["Salmos","Sal"],["Proverbios","Pr"],["Eclesiastés","Ec"],["Cantares","Cnt"],["Isaías","Is"],["Jeremías","Jer"],["Lamentaciones","Lm"],["Ezequiel","Ez"],["Daniel","Dn"],["Oseas","Os"],["Joel","Jl"],["Amós","Am"],["Abdías","Abd"],["Jonás","Jon"],["Miqueas","Mi"],["Nahúm","Nah"],["Habacuc","Hab"],["Sofonías","Sof"],["Hageo","Hag"],["Zacarías","Zac"],["Malaquías","Mal"],["Mateo","Mt"],["Marcos","Mr"],["Lucas","Lc"],["Juan","Jn"],["Hechos","Hch"],["Romanos","Ro"],["1 Corintios","1Co"],["2 Corintios","2Co"],["Gálatas","Gá"],["Efesios","Ef"],["Filipenses","Fil"],["Colosenses","Col"],["1 Tesalonicenses","1Ts"],["2 Tesalonicenses","2Ts"],["1 Timoteo","1Ti"],["2 Timoteo","2Ti"],["Tito","Tit"],["Filemón","Flm"],["Hebreos","He"],["Santiago","Stg"],["1 Pedro","1P"],["2 Pedro","2P"],["1 Juan","1Jn"],["2 Juan","2Jn"],["3 Juan","3Jn"],["Judas","Jud"],["Apocalipsis","Ap"]];
+const VER={rv1909:"RV 1909",rv1865:"RV 1865",kjv:"KJV",bsb:"BSB"};
+const VERL={rv1909:"Reina-Valera 1909",rv1865:"Reina-Valera 1865",kjv:"King James 1769 (con Strong)",bsb:"Berean Standard Bible"};
+const COLS=["#FFF1A8","#CFF1E8","#D6E7FA","#FBD9E4","#E8DDF8"];
+const VDIA=["42.3.16","18.23.1","44.8.28","22.41.10","19.3.5","49.2.8","23.29.11","39.11.28","45.13.4","18.46.1","42.14.6","49.6.10","57.11.1","18.119.105","5.1.9","44.12.2","39.6.33","22.40.31","49.3.20","45.10.13","58.1.5","59.5.7","61.4.8","19.16.3","18.37.4","42.8.32","47.5.17","43.1.8","42.15.5","44.5.8"];
+const PLANES={
+ anual:{n:"Toda la Biblia en un año",d:365,desc:"Unos 3 a 4 capítulos diarios, de Génesis a Apocalipsis."},
+ nt90:{n:"Nuevo Testamento en 90 días",d:90,desc:"Unos 3 capítulos diarios del Nuevo Testamento."},
+ salprov:{n:"Salmos y Proverbios en 60 días",d:60,desc:"Sabiduría y oración: unos 3 capítulos al día."},
+ evang:{n:"Los cuatro evangelios en 30 días",d:30,desc:"La vida de Jesús: unos 3 capítulos al día."}
+};
+const D={};const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fold=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+let XR=null,STR=null;
+/* estado guardado */
+let S={ver:"rv1909",par:"",b:42,c:0,font:19,strong:true,hl:{},notes:{},bm:[],tags:{},est:[],plan:null,vis:0,premium:false,inter:false,vel:1,timer:0};
+try{const g=JSON.parse(localStorage.getItem("biblia-ia-v1")||"null");if(g)S=Object.assign(S,g)}catch(e){}if(window.EB_CFG)S.premium=false;
+const save=()=>{try{localStorage.setItem("biblia-ia-v1",JSON.stringify(S))}catch(e){}if(typeof EB!=="undefined"&&EB)EB.cambio()};
+let sel=null,ptab="vers",dicc=null;
+const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",5500)};
+/* ===================== e-Biblia · PRODUCCIÓN (Neon Auth + Data API + Bold) =====================
+   Sin window.EB_CFG (vista previa de Claude) esta parte no se activa y la app funciona en modo demostración.
+   En producción la base de datos de Neon decide quién tiene el Plan Estudio, guarda las notas en la nube y aplica los pagos de Bold. */
+const EBC=window.EB_CFG||null;
+const EB=EBC?(()=>{
+ const APP="e-biblia",SUPER="superadmin.ebiblia@skynetgenesis.com",WA="573044375758";
+ let NEON=null,TEST=null,est=null,ses=false,adm=null,pushT=0,enviando=false;
+ try{TEST=sessionStorage.getItem("eb_test_user")}catch(e){}
+ const $$=s=>document.querySelectorAll(s),peso=n=>"$"+Number(n||0).toLocaleString("es-CO"),fecha=d=>d?new Date(String(d).slice(0,10)+"T12:00:00").toLocaleDateString("es-CO",{day:"numeric",month:"long",year:"numeric"}):"",
+  hoyISO=()=>new Date(Date.now()-5*36e5).toISOString().slice(0,10),
+  dias=h=>h?Math.round((new Date(String(h).slice(0,10)+"T12:00:00")-new Date(hoyISO()+"T12:00:00"))/864e5)+1:0,
+  lsG=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},lsS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ /* ---------- conexión ---------- */
+ function limpia(m){m=String(m||"No se pudo completar. Intente de nuevo.");
+  if(/JWT|token|401|permission denied/i.test(m))return "Su sesión venció. Ingrese de nuevo.";
+  if(/Failed to fetch|NetworkError|Load failed|import/i.test(m))return "Sin conexión. Revise su internet e intente de nuevo.";
+  return m.replace(/^.*?ERROR:\s*/,"")}
+ async function neon(){if(NEON)return NEON;const m=await import("https://esm.sh/@neondatabase/neon-js@0.7.0-beta");NEON=m.createClient({auth:{url:EBC.AUTH_URL,allowAnonymous:true},dataApi:{url:EBC.DATA_URL}});return NEON}
+ async function rpc(fn,args){
+  if(EBC.test){const r=await fetch(EBC.DATA_URL+"/rpc/"+fn,{method:"POST",headers:Object.assign({"content-type":"application/json"},TEST?{"x-test-user":TEST}:{}),body:JSON.stringify(args||{})});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(limpia(j&&j.message));if(j&&typeof j=="object"&&j.error&&Object.keys(j).length==1)throw new Error(j.error);return j}
+  const db=await neon();const{data,error}=await db.rpc(fn,args||{});if(error)throw new Error(limpia(error.message));
+  if(data&&typeof data=="object"&&data.error&&Object.keys(data).length==1)throw new Error(data.error);return data}
+ function authMsg(e){const c=String(e&&e.code||"").toUpperCase(),m=String(e&&e.message||"");
+  if(c.includes("INVALID_EMAIL_OR_PASSWORD")||/invalid (email|password)/i.test(m))return "El correo o la contraseña no coinciden. Revise e intente de nuevo, o use «¿Olvidó su contraseña?».";
+  if(c.includes("USER_ALREADY_EXISTS")||/already exists/i.test(m))return "Ya existe una cuenta con ese correo. Use «Ingresar» o «¿Olvidó su contraseña?».";
+  if(c.includes("PASSWORD_TOO_SHORT"))return "La contraseña debe tener al menos 10 caracteres.";
+  if(c.includes("TOO_MANY")||/too many|rate/i.test(m))return "Demasiados intentos. Espere unos minutos e intente de nuevo.";
+  if(/invalid email/i.test(m))return "Revise el correo: no parece válido.";
+  return limpia(m)}
+ async function authPost(ruta,datos){const r=await fetch(EBC.AUTH_URL+ruta,{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify(datos)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(authMsg(j));return j}
+ async function salirNeon(){try{const d=await neon();await d.auth.signOut()}catch(e){}NEON=null}
+ async function login(email,clave){
+  if(EBC.test){const r=await fetch(EBC.DATA_URL+"/auth/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email})});const j=await r.json();if(!r.ok)throw new Error(j.message);TEST=j.id;sessionStorage.setItem("eb_test_user",j.id);return}
+  await salirNeon();const db=await neon();const{error}=await db.auth.signIn.email({email,password:clave});if(error)throw new Error(authMsg(error));NEON=null}
+ async function crear(nombre,email,clave){
+  if(EBC.test){const r=await fetch(EBC.DATA_URL+"/auth/signup",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,name:nombre})});const j=await r.json();if(!r.ok)throw new Error(authMsg(j));TEST=j.id;sessionStorage.setItem("eb_test_user",j.id);return}
+  await salirNeon();const db=await neon();const{error}=await db.auth.signUp.email({name:nombre,email,password:clave});if(error)throw new Error(authMsg(error));NEON=null}
+ async function haySesion(){if(EBC.test)return !!TEST;try{const db=await neon();const r=await db.auth.getSession();return !!(r&&r.data&&r.data.user)}catch(e){return false}}
+ async function salir(){if(EBC.test){TEST=null;sessionStorage.removeItem("eb_test_user")}else await salirNeon()}
+ function errClave(c,email){if(c.length<10)return "La contraseña debe tener al menos 10 caracteres.";if(!/[a-zñ]/i.test(c)||!/\d/.test(c))return "La contraseña debe tener letras y números.";
+  if(/(.)\1\1\1/.test(c))return "La contraseña no puede repetir el mismo carácter tantas veces.";const sec="0123456789 abcdefghijklmnopqrstuvwxyz qwertyuiopasdfghjklzxcvbnm",t=c.toLowerCase();
+  for(let i=0;i+5<=t.length;i++){const w=t.slice(i,i+5);if(sec.includes(w)||sec.includes([...w].reverse().join("")))return "La contraseña no puede tener secuencias como 12345 o abcde."}
+  if(email&&t.includes(String(email).split("@")[0].toLowerCase()))return "La contraseña no debe contener su correo.";return ""}
+ const bloq=()=>{const b=lsG("eb_bloq",{});return b.hasta&&Date.now()<b.hasta?Math.ceil((b.hasta-Date.now())/6e4):0},
+  fallo=()=>{const b=lsG("eb_bloq",{});b.n=(b.n||0)+1;if(b.n>=5){b.hasta=Date.now()+15*6e4;b.n=0}lsS("eb_bloq",b)};
+ const campoClave=(id,txt,auto)=>`<label class="muted" for="${id}">${txt}</label><span style="display:flex;gap:6px"><input type="password" id="${id}" autocomplete="${auto||"new-password"}" style="flex:1"><button type="button" class="btn2" data-ojo="${id}" style="min-width:92px">Mostrar</button></span>`;
+ function ojos(){$$("[data-ojo]").forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.ojo);i.type=i.type=="password"?"text":"password";b.textContent=i.type=="password"?"Mostrar":"Ocultar"})}
+ const err=(id,m)=>{const e=document.getElementById(id);if(e){e.textContent=m||"";e.style.display=m?"block":"none"}};
+ const ERR=id=>`<p id="${id}" role="alert" style="display:none;background:#FDECEC;color:#9B1C1C;border-radius:10px;padding:8px 10px;margin:8px 0"></p>`;
+ const ocupado=(b,t)=>{if(!b)return()=>{};const o=b.textContent;b.disabled=true;b.textContent=t||"Un momento…";return()=>{b.disabled=false;b.textContent=o}};
+
+ /* ---------- estado de la cuenta ---------- */
+ function cache(){return lsG("eb_est",null)}
+ function aplicar(s){est=s;
+  if(s&&s.superadmin){S.premium=true}
+  else if(s&&s.registrado&&!s.bloqueado){S.premium=!!(s.acceso&&s.acceso.premium);lsS("eb_est",{acceso:s.acceso,nombre:s.yo.nombre,correo:s.yo.correo,t:Date.now()})}
+  else S.premium=false;
+  pintarBarra()}
+ function desdeCache(){const c=cache();if(c&&c.acceso&&c.acceso.premium&&c.acceso.hasta>=hoyISO()&&Date.now()-c.t<45*864e5)S.premium=true;else S.premium=false}
+ function pintarBarra(){const b=$("#bcta");if(!b)return;b.style.display="";
+  if(est&&est.superadmin){b.textContent="🛡 Superadministrador";b.onclick=()=>{location.hash="mas"};return}
+  if(ses&&est&&est.registrado&&est.yo){b.textContent="👤 "+est.yo.nombre.split(" ")[0];b.onclick=()=>{location.hash="mas";setTimeout(()=>{const c=$("#ebCuenta");c&&c.scrollIntoView({behavior:"smooth"})},150)}}
+  else{b.textContent="👤 Ingresar";b.onclick=()=>cuenta("ingresar")}
+  const f=$("#sgacc");if(f&&!f.innerHTML)f.innerHTML=`<button class="btn2" id="bsg" style="font-size:12px;min-height:0;padding:4px 10px">Acceso SkyNet Genesis</button>`,$("#bsg").onclick=()=>cuenta("super")}
+ async function cargar(){const s=await rpc("mi_estado");aplicar(s);return s}
+ async function refrescar(msg){try{await cargar()}catch(e){toast(limpia(e.message))}vista();if(msg)toast(msg)}
+ async function entrar(){ses=true;let s;try{s=await cargar()}catch(e){toast(limpia(e.message));return}
+  if(!s.superadmin&&!s.registrado){completar(s);return}
+  if(s.bloqueado){vista();modal(`<h3>Cuenta bloqueada</h3><p>${esc(s.bloqueado)}</p><p class="muted">Escríbanos por WhatsApp al 304 437 5758.</p><div class="row"><button class="btn" id="mx">Cerrar sesión</button></div>`,()=>$("#mx").onclick=()=>{cerrarM();cerrarSesion()});return}
+  if(s.superadmin){vista();return}
+  rpc("entrada").catch(()=>{});
+  await bajarDatos();vista();
+  const nv=(s.avisos||[]).filter(a=>!a.leido);if(nv.length){toast(nv[0].txt);rpc("avisos_leidos").catch(()=>{})}}
+ async function cerrarSesion(){try{await subirAhora()}catch(e){}await salir();ses=false;est=null;adm=null;lsS("eb_est",null);lsS("eb_sync",null);S.premium=false;pintarBarra();vista();toast("Sesión cerrada. Sus notas siguen guardadas en su cuenta.")}
+
+ /* ---------- notas, resaltados, marcadores, temas, estudios, diario y planes en la nube ---------- */
+ const KEYS=["hl","notes","bm","tags","est","plan","diario"];
+ const misDatos=()=>{const o={};KEYS.forEach(k=>{if(S[k]!=null)o[k]=S[k]});return o};
+ function mezclar(a,b){/* a tiene prioridad */const o={};
+  ["hl","notes","tags","diario"].forEach(k=>{o[k]=Object.assign({},b[k]||{},a[k]||{})});
+  o.bm=[...new Set([...(a.bm||[]),...(b.bm||[])])];
+  const m={};(b.est||[]).forEach(e=>m[e.id]=e);(a.est||[]).forEach(e=>{if(!m[e.id]||(e.upd||0)>=(m[e.id].upd||0))m[e.id]=e});o.est=Object.values(m).sort((x,y)=>(y.upd||0)-(x.upd||0));
+  o.plan=a.plan||b.plan||null;if(a.plan&&b.plan&&a.plan.id==b.plan.id)o.plan=Object.assign({},a.plan,{done:Object.assign({},b.plan.done||{},a.plan.done||{})});return o}
+ function ponerDatos(d){KEYS.forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});S.hl=S.hl||{};S.notes=S.notes||{};S.bm=S.bm||[];S.tags=S.tags||{};S.est=S.est||[];S.diario=S.diario||{};guardarLocal()}
+ const guardarLocal=()=>{try{localStorage.setItem("biblia-ia-v1",JSON.stringify(S))}catch(e){}};
+ async function bajarDatos(){if(!est||!est.registrado||est.superadmin)return;const sy=lsG("eb_sync",null);
+  if(sy&&sy.u==est.yo.id&&sy.v==est.datosV&&!sy.dirty)return;
+  let r;try{r=await rpc("datos_traer")}catch(e){return}
+  const loc=misDatos(),serv=r.datos||{};
+  if(!sy||sy.u!=est.yo.id){/* primer ingreso en este equipo: se suman los dos lados */ponerDatos(mezclar(serv,loc));lsS("eb_sync",{u:est.yo.id,v:r.v,dirty:true});programar(500)}
+  else if(sy.dirty){ponerDatos(mezclar(loc,serv));lsS("eb_sync",{u:est.yo.id,v:r.v,dirty:true});programar(500)}
+  else{ponerDatos(serv);lsS("eb_sync",{u:est.yo.id,v:r.v,dirty:false})}}
+ function programar(ms){clearTimeout(pushT);pushT=setTimeout(()=>subirAhora().catch(()=>{}),ms||4000)}
+ async function subirAhora(){if(!ses||!est||!est.registrado||est.superadmin||enviando)return;const sy=lsG("eb_sync",null);if(!sy||!sy.dirty||sy.u!=est.yo.id)return;
+  enviando=true;try{let r=await rpc("datos_guardar",{p_datos:misDatos(),p_v:sy.v});
+   if(r&&r.conflicto){ponerDatos(mezclar(misDatos(),r.datos||{}));r=await rpc("datos_guardar",{p_datos:misDatos(),p_v:r.v})}
+   if(r&&r.ok){lsS("eb_sync",{u:est.yo.id,v:r.v,dirty:false,t:Date.now()});const e=$("#ebSync");if(e)e.textContent="✓ Guardado en la nube"}}
+  catch(e){const x=$("#ebSync");if(x)x.textContent="Sin conexión: se guardará en la nube al volver el internet."}finally{enviando=false}}
+ function cambio(){if(!ses||!est||!est.registrado||est.superadmin)return;const sy=lsG("eb_sync",{u:est.yo.id,v:est.datosV||0});sy.dirty=true;sy.u=est.yo.id;lsS("eb_sync",sy);programar()}
+ window.addEventListener("online",()=>programar(800));
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")subirAhora().catch(()=>{})});
+
+ /* ---------- ventanas de cuenta ---------- */
+ const TERM=`<details style="margin-top:8px"><summary class="muted" style="cursor:pointer">Términos de uso y tratamiento de datos</summary><div class="muted" style="font-size:13px">
+  <p>e-Biblia es una aplicación de SkyNet Genesis. Con su cuenta guardamos su nombre, su correo y lo que usted escribe en la app (notas, resaltados, marcadores, estudios, diario y avance de planes) para mostrárselo en todos sus equipos.</p>
+  <p>Sus datos no se venden ni se entregan a terceros, salvo orden escrita de autoridad competente (Ley 1581 de 2012). Puede descargar una copia o borrar su cuenta cuando quiera desde «Mi cuenta». Los pagos los procesa Bold: e-Biblia no ve ni guarda los datos de su tarjeta o de su banco.</p>
+  <p>El Plan Estudio dura 3 meses desde cada pago y no se renueva solo. Si no renueva, sigue con la versión gratis y conserva sus notas. Contacto: contacto@skynetgenesis.com · WhatsApp 304 437 5758.</p></div></details>`;
+ function cuenta(modo,extra){extra=extra||{};
+  if(modo=="ingresar"||modo=="super"){const sup=modo=="super";
+   modal(`<h3>${sup?"Acceso SkyNet Genesis":"Ingresar a e-Biblia"}</h3>${sup?`<p class="muted">Solo para el Superadministrador.</p>`:`<p class="muted">${esc(extra.motivo||"Entre con su correo para usar el Plan Estudio y tener sus notas en todos sus equipos.")}</p>`}
+    <form id="fIng" class="stack"><label class="muted" for="iCor">Correo</label><input id="iCor" type="email" autocomplete="username" value="${sup?SUPER:esc(extra.correo||"")}" required>${campoClave("iCla","Contraseña","current-password")}${ERR("iErr")}
+    <div class="row"><button class="btn" id="iBtn">Ingresar</button><button type="button" id="iNo">Cancelar</button></div></form>
+    <p class="row" style="margin-top:10px"><button type="button" class="btn2" id="iOlv">¿Olvidó su contraseña?</button>${sup?`<button type="button" class="btn2" id="iPri">Primera vez: crear la cuenta</button>`:`<button type="button" class="btn" id="iCre">Crear cuenta gratis</button>`}</p>`,()=>{ojos();
+    $("#iNo").onclick=cerrarM;$("#iOlv").onclick=()=>cuenta("recuperar",{correo:$("#iCor").value});
+    if($("#iCre"))$("#iCre").onclick=()=>cuenta("crear",extra);if($("#iPri"))$("#iPri").onclick=()=>cuenta("crear",{super:true});
+    $("#fIng").onsubmit=async ev=>{ev.preventDefault();const m=bloq();if(m)return err("iErr",`Por seguridad, espere ${m} minutos para intentar de nuevo.`);
+     const c=$("#iCor").value.trim().toLowerCase(),k=$("#iCla").value;if(!c||!k)return err("iErr","Escriba su correo y su contraseña.");
+     const fin=ocupado($("#iBtn"),"Entrando…");try{await login(c,k);lsS("eb_bloq",null);cerrarM();await entrar();toast(est&&est.superadmin?"Bienvenido, Superadministrador.":"¡Bienvenido! Su cuenta está abierta.");if(extra.luego)extra.luego()}
+     catch(e){fallo();err("iErr",e.message)}finally{fin()}}});return}
+  if(modo=="crear"){const sup=!!extra.super;
+   modal(`<h3>${sup?"Crear la cuenta del Superadministrador":"Crear su cuenta gratis"}</h3>${sup?"":`<p>Use el <b>Plan Estudio 15 días gratis</b>, sin tarjeta. Después decide si lo activa por $9.900 cada 3 meses; si no, sigue con la versión gratis y conserva sus notas.</p>`}
+    <form id="fCre" class="stack">${sup?"":`<label class="muted" for="cNom">Su nombre</label><input id="cNom" autocomplete="name" required>`}
+    <label class="muted" for="cCor">Correo</label><input id="cCor" type="email" autocomplete="username" value="${sup?SUPER:esc(extra.correo||"")}" ${sup?"readonly":""} required>
+    ${campoClave("cCla","Contraseña (mínimo 10 caracteres, con letras y números)")}${campoClave("cCl2","Escríbala otra vez")}
+    ${sup?"":`<label class="muted" for="cCod">Código de su iglesia (opcional)</label><input id="cCod" placeholder="Ej. IGL-AB12-CD34" value="${esc(extra.codigo||"")}" autocapitalize="characters">
+    <label style="display:flex;gap:8px;align-items:flex-start;margin-top:6px"><input type="checkbox" id="cOk" style="min-height:0;width:20px;height:20px;margin-top:2px"> <span class="muted">Acepto los términos de uso y el tratamiento de mis datos.</span></label>${TERM}`}
+    ${ERR("cErr")}<div class="row"><button class="btn" id="cBtn">${sup?"Crear la cuenta":"Crear mi cuenta gratis"}</button><button type="button" id="cNo">Cancelar</button></div></form>
+    <p class="muted" style="margin-top:8px">¿Ya tiene cuenta? <button type="button" class="btn2" id="cIng">Ingresar</button></p>`,()=>{ojos();$("#cNo").onclick=cerrarM;$("#cIng").onclick=()=>cuenta(sup?"super":"ingresar",extra);
+    $("#fCre").onsubmit=async ev=>{ev.preventDefault();const nom=sup?"Superadministrador":$("#cNom").value.trim(),c=$("#cCor").value.trim().toLowerCase(),k=$("#cCla").value;
+     if(!sup&&nom.length<3)return err("cErr","Escriba su nombre.");if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(c))return err("cErr","Revise el correo: no parece válido.");
+     const ec=errClave(k,c);if(ec)return err("cErr",ec);if(k!==$("#cCl2").value)return err("cErr","Las dos contraseñas no son iguales.");
+     if(!sup&&!$("#cOk").checked)return err("cErr","Para crear la cuenta debe aceptar los términos de uso y el tratamiento de datos.");
+     const fin=ocupado($("#cBtn"),"Creando su cuenta…");
+     try{await crear(nom,c,k);ses=true;
+      if(sup){cerrarM();modal(`<h3>Cuenta creada</h3><p>Ahora ejecute en Neon el archivo <b>003_superadmin.sql</b> y vuelva a entrar por «Acceso SkyNet Genesis».</p><div class="row"><button class="btn" id="mx">Entendido</button></div>`,()=>$("#mx").onclick=()=>{cerrarM();cerrarSesion()});return}
+      const r=await rpc("registrar",{p_nombre:nom,p_codigo:$("#cCod").value.trim()});cerrarM();await entrar();
+      bienvenida(r);if(extra.luego)extra.luego()}
+     catch(e){err("cErr",e.message)}finally{fin()}}});return}
+  if(modo=="recuperar"){
+   modal(`<h3>Recuperar la contraseña</h3>${extra.vencido?`<p style="color:#9B1C1C">El enlace ya se usó o venció. Pida uno nuevo.</p>`:""}<p class="muted">Le enviamos un enlace a su correo para crear una contraseña nueva. Sirve una sola vez y vence en 1 hora.</p>
+    <form id="fRec" class="stack"><label class="muted" for="rCor">Correo</label><input id="rCor" type="email" value="${esc(extra.correo||"")}" required>${ERR("rErr")}<div class="row"><button class="btn" id="rBtn">Enviar el enlace</button><button type="button" id="rNo">Cancelar</button></div></form>`,()=>{
+    $("#rNo").onclick=cerrarM;$("#fRec").onsubmit=async ev=>{ev.preventDefault();const c=$("#rCor").value.trim().toLowerCase();if(!c)return err("rErr","Escriba su correo.");const fin=ocupado($("#rBtn"),"Enviando…");
+     try{if(!EBC.test)await authPost("/request-password-reset",{email:c,redirectTo:location.origin+location.pathname})}catch(e){}
+     fin();const oc=c.replace(/^(.{2}).*(@.*)$/,(m,a,b)=>a+"••••••"+b);modal(`<h3>Revise su correo</h3><p>Si <b>${esc(oc)}</b> tiene una cuenta en e-Biblia, le llegará un enlace en unos minutos. Revise también la carpeta de correo no deseado.</p><div class="row"><button class="btn" id="mx">Entendido</button></div>`,()=>$("#mx").onclick=cerrarM)}});return}
+  if(modo=="nueva"){
+   modal(`<h3>Cree su contraseña nueva</h3><form id="fNue" class="stack">${campoClave("nCla","Contraseña nueva (mínimo 10 caracteres, con letras y números)")}${campoClave("nCl2","Escríbala otra vez")}${ERR("nErr")}<div class="row"><button class="btn" id="nBtn">Guardar la contraseña</button></div></form>`,()=>{ojos();
+    $("#fNue").onsubmit=async ev=>{ev.preventDefault();const k=$("#nCla").value,ec=errClave(k);if(ec)return err("nErr",ec);if(k!==$("#nCl2").value)return err("nErr","Las dos contraseñas no son iguales.");
+     const fin=ocupado($("#nBtn"),"Guardando…");try{await authPost("/reset-password",{newPassword:k,token:extra.token});cerrarM();toast("Contraseña guardada. Ya puede ingresar.");cuenta("ingresar")}catch(e){err("nErr",e.message)}finally{fin()}}});return}
+ }
+ function bienvenida(r){const t=r&&r.prueba,ig=est&&est.acceso&&est.acceso.via=="iglesia"&&est.iglesia;modal(`<h3>¡Bienvenido a e-Biblia!</h3>${ig?`<p><b>${esc(est.iglesia.nombre)} le da el Plan Estudio hasta el ${fecha(est.acceso.hasta)}</b>: diccionario hebreo y griego, interlineal, referencias, personajes, notas, estudios en PDF y planes de lectura.</p>`:t?`<p>Su <b>Plan Estudio está activo gratis hasta el ${fecha(t)}</b>: diccionario hebreo y griego, interlineal, referencias, personajes, notas, estudios en PDF y planes de lectura.</p>`:est&&est.acceso&&est.acceso.premium?`<p>Su Plan Estudio está activo hasta el ${fecha(est.acceso.hasta)}.</p>`:`<p>Este correo ya usó su prueba gratis. Puede activar el Plan Estudio por $9.900 cada 3 meses.</p>`}
+  ${r&&r.aviso?`<p style="color:#9B1C1C">${esc(r.aviso)}</p>`:""}<p class="muted">Lo que escriba (notas, resaltados, estudios) queda guardado en su cuenta y lo ve en todos sus equipos.</p><div class="row"><button class="btn" id="mx">Empezar</button></div>`,()=>$("#mx").onclick=cerrarM)}
+ function completar(s){modal(`<h3>Complete su registro</h3><p class="muted">Su cuenta (${esc(s.email||"")}) está creada. Falta su nombre.</p><form id="fCom" class="stack"><label class="muted" for="kNom">Su nombre</label><input id="kNom" required>
+  <label class="muted" for="kCod">Código de su iglesia (opcional)</label><input id="kCod" placeholder="Ej. IGL-AB12-CD34"><label style="display:flex;gap:8px"><input type="checkbox" id="kOk" style="min-height:0;width:20px;height:20px"> <span class="muted">Acepto los términos de uso y el tratamiento de mis datos.</span></label>${TERM}${ERR("kErr")}
+  <div class="row"><button class="btn" id="kBtn">Terminar</button><button type="button" id="kSal">Cerrar sesión</button></div></form>`,()=>{$("#kSal").onclick=()=>{cerrarM();cerrarSesion()};
+  $("#fCom").onsubmit=async ev=>{ev.preventDefault();if($("#kNom").value.trim().length<3)return err("kErr","Escriba su nombre.");if(!$("#kOk").checked)return err("kErr","Debe aceptar los términos de uso y el tratamiento de datos.");
+   const fin=ocupado($("#kBtn"));try{const r=await rpc("registrar",{p_nombre:$("#kNom").value.trim(),p_codigo:$("#kCod").value.trim()});cerrarM();await entrar();bienvenida(r)}catch(e){err("kErr",e.message)}finally{fin()}}})}
+
+ /* ---------- cuando una función es del Plan Estudio ---------- */
+ function necesita(que){const q=que?esc(que):"esta función";
+  if(!ses||!est||!est.registrado){modal(`<h3>Función del Plan Estudio</h3><p>Para usar ${q} necesita el Plan Estudio. <b>Cree su cuenta y úselo 15 días gratis</b>, sin tarjeta.</p>${planHTML()}<div class="row" style="margin-top:12px"><button class="btn" id="nCre">Crear cuenta gratis</button><button id="nIng">Ya tengo cuenta</button><button id="nNo">Ahora no</button></div>`,()=>{
+   $("#nCre").onclick=()=>cuenta("crear");$("#nIng").onclick=()=>cuenta("ingresar");$("#nNo").onclick=cerrarM});return}
+  const v=est.acceso&&est.acceso.vencio;
+  modal(`<h3>${v?"Su Plan Estudio terminó":"Active el Plan Estudio"}</h3><p>${v?`Estuvo activo hasta el ${fecha(v)}. `:""}Para usar ${q} active el Plan Estudio. Sus notas y estudios siguen guardados.</p>${planHTML()}
+   <div class="row" style="margin-top:12px"><button class="btn" id="nPag">Pagar $9.900 y activarlo</button><button id="nNo">Ahora no</button></div>
+   <p class="muted" style="margin-top:10px">¿Su iglesia compró cupos? Escriba el código:</p><div class="row"><input id="nCod" placeholder="IGL-AB12-CD34" style="flex:1"><button class="btn2" id="nUni">Unirme</button></div>${ERR("nErr")}`,()=>{
+   $("#nNo").onclick=cerrarM;$("#nPag").onclick=e=>{cerrarM();pagar("personal",null,e.target)};$("#nUni").onclick=()=>unirse($("#nCod").value,"nErr")})}
+ async function unirse(cod,errId){if(!cod.trim())return err(errId,"Escriba el código de su iglesia.");
+  try{const r=await rpc("iglesia_unirse",{p_codigo:cod});if(r&&r.error)return err(errId,r.error);cerrarM();await refrescar(`Listo: su Plan Estudio queda cubierto por ${r.iglesia}.`)}catch(e){err(errId,e.message)}}
+
+ /* ---------- pago con Bold (firmador central de SkyNet Genesis) ---------- */
+ async function abrirBold(p,btn){const fin=ocupado(btn,"Abriendo el pago…");
+  try{const qs=new URLSearchParams({plan:p.plan,empresa:p.empresa,meses:"1",org:((est&&est.yo&&est.yo.nombre)||"e-Biblia").slice(0,40),volver:location.origin+"/"});
+   const r=await fetch("https://skynetgenesis.com/bold-firma.php?"+qs.toString(),{cache:"no-store"});const d=await r.json();
+   if(!r.ok||!d.ok)throw new Error(d.error||"firma");if(Number(d.amount)!==Number(p.total))throw new Error("El valor del pedido no coincide. Escríbanos por WhatsApp al 304 437 5758.");
+   if(!window.BoldCheckout)await new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src="https://checkout.bold.co/library/boldPaymentButton.js";sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)});
+   lsS("eb_pago_pend",{pedido:p.pedido||null,orden:d.orderId,t:Date.now()});
+   new window.BoldCheckout({orderId:d.orderId,currency:d.currency,amount:String(d.amount),apiKey:d.apiKey,integritySignature:d.signature,description:d.description,redirectionUrl:d.redirectionUrl}).open()}
+  catch(e){toast(/coincide/.test(e.message)?e.message:"No se pudo abrir el pago. Intente de nuevo o escríbanos por WhatsApp al 304 437 5758.")}finally{fin()}}
+ async function pagar(tipo,cupos,btn,conf){
+  if(!ses||!est||!est.registrado)return cuenta("crear",{luego:()=>pagar(tipo,cupos)});
+  let p;try{p=await rpc("pedido_crear",{p_tipo:tipo,p_cupos:cupos==null?null:+cupos})}catch(e){toast(e.message);return}
+  const cub=tipo=="personal"?(est.acceso&&est.acceso.premium&&est.acceso.via=="personal"?`Se suma a su plan actual: queda activo hasta 3 meses después del ${fecha(est.acceso.hasta)}.`:"Su Plan Estudio queda activo 3 meses desde hoy."):tipo=="cupos"?"Los cupos quedan activos 3 meses (si ya estaban al día, se suman al período actual).":"Los cupos nuevos quedan activos hasta el fin del período ya pagado.";
+  modal(`<h3>Confirme su pedido</h3><div class="item" style="cursor:default"><span><b>${esc(p.concepto)}</b></span><b>${peso(p.total)}</b></div><p class="muted">${cub} No se renueva solo.</p>
+   <p class="muted">Pague con tarjeta débito o crédito, PSE, Nequi o llave Bre-B. Se activa solo cuando el pago queda aprobado.</p><div class="row"><button class="btn" id="pOk">Pagar ${peso(p.total)}</button><button id="pNo">Cancelar</button></div>`,()=>{
+   $("#pNo").onclick=cerrarM;$("#pOk").onclick=e=>{abrirBold(p,e.target).then(()=>cerrarM())}})}
+ async function verificar(ref){if(!ref)return false;try{const r=await fetch("https://skynetgenesis.com/bold-verificar.php?ref="+encodeURIComponent(ref)+"&app="+APP,{cache:"no-store"});return r.ok}catch(e){return false}}
+ async function esperarPago(refQs){const pend=lsG("eb_pago_pend",null),ref=refQs||(pend&&pend.orden)||"";if(!pend){verificar(ref);return}
+  toast("Estamos confirmando su pago…");let reg=false;
+  for(let i=0;i<12;i++){if(!reg&&i%2==0)reg=await verificar(ref);await new Promise(r=>setTimeout(r,5000));let s;try{s=await cargar()}catch(e){continue}
+   if(s.superadmin){lsS("eb_pago_pend",null);toast("Pago de prueba enviado. Revise los avisos en unos minutos.");vista();return}
+   const pd=(s.pedidosPendientes||[]).find(x=>x.id==pend.pedido);
+   if(pd&&pd.estado=="revisar"){lsS("eb_pago_pend",null);vista();toast("Recibimos su pago y lo estamos revisando. Le avisaremos pronto; si tiene dudas, escríbanos por WhatsApp.");return}
+   if(!pd){lsS("eb_pago_pend",null);vista();modal(`<h3>¡Pago aprobado!</h3><p>${s.acceso&&s.acceso.premium?`Su Plan Estudio está activo hasta el <b>${fecha(s.acceso.hasta)}</b>.`:"Su pago quedó registrado."}</p>${s.iglesia&&s.iglesia.admin?`<p>${esc(s.iglesia.nombre)}: ${s.iglesia.cupos} cupos hasta el ${fecha(s.iglesia.pagadoHasta)}. Comparta el código <b>${esc(s.iglesia.codigo)}</b> con su congregación.</p>`:""}<div class="row"><button class="btn" id="mx">Continuar</button></div>`,()=>$("#mx").onclick=cerrarM);return}}
+  toast(reg?"Su pago ya quedó registrado. Se activará en los próximos minutos: recargue la página entonces.":"Aún no recibimos la confirmación. Si ya pagó, se activará en unos minutos; si no, puede intentarlo de nuevo.")}
+
+ /* ---------- franja del inicio (invitación a usar el Plan Estudio) ---------- */
+ function banner(){if(est&&est.superadmin)return "";const a=est&&est.acceso;
+  if(!ses||!est||!est.registrado)return `<div class="card" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#E8F0FB;border-color:#BFD3EE;margin-bottom:14px"><span><b>Use el Plan Estudio 15 días gratis.</b> <span class="muted">Diccionario hebreo y griego, interlineal, notas en la nube y estudios en PDF.</span></span><button class="btn" data-eb="crear">Crear cuenta gratis</button></div>`;
+  if(a&&a.premium&&a.via=="prueba"){const n=dias(a.hasta);return `<div class="card" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#E8F0FB;border-color:#BFD3EE;margin-bottom:14px"><span><b>Prueba gratis del Plan Estudio: ${n==1?"queda 1 día":"quedan "+n+" días"}.</b> <span class="muted">Hasta el ${fecha(a.hasta)}.</span></span><button class="btn" data-eb="pagar">Activarlo por $9.900</button></div>`}
+  if(a&&a.premium&&dias(a.hasta)<=7&&a.via!="dueno")return `<div class="card" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#FFF7E0;border-color:#F3DC9A;margin-bottom:14px"><span><b>Su Plan Estudio vence el ${fecha(a.hasta)}.</b></span>${a.via=="iglesia"?`<span class="muted">Avise a quien administra los cupos de su iglesia.</span>`:`<button class="btn" data-eb="pagar">Renovar por $9.900</button>`}</div>`;
+  if(a&&!a.premium)return `<div class="card" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#FFF7E0;border-color:#F3DC9A;margin-bottom:14px"><span><b>${a.vencio?"Su Plan Estudio terminó el "+fecha(a.vencio)+".":"Active el Plan Estudio."}</b> <span class="muted">Sus notas siguen guardadas.</span></span><button class="btn" data-eb="pagar">Activarlo por $9.900</button></div>`;
+  return ""}
+ function enlazarBanner(){$$("[data-eb]").forEach(b=>b.onclick=()=>b.dataset.eb=="crear"?cuenta("crear"):pagar("personal",null,b))}
+
+ /* ---------- Recursos › Mi cuenta y Para iglesias ---------- */
+ function cardCuenta(){
+  if(!ses||!est||!est.registrado)return `<div class="card" id="ebCuenta"><h2>Plan Estudio</h2>${planHTML()}<p><b>Pruébelo 15 días gratis</b>, sin tarjeta.</p><div class="row" style="margin-top:12px"><button class="btn" id="ebCre">Crear cuenta gratis</button><button id="ebIng">Ingresar</button></div></div>`;
+  const y=est.yo,a=est.acceso||{},pend=(est.pedidosPendientes||[]).filter(x=>x.estado=="revisar");
+  const estado=a.via=="dueno"?`<span class="chip">✓ Plan Estudio permanente (cuenta del dueño)</span>`:a.premium?`<span class="chip">✓ Plan Estudio activo hasta el ${fecha(a.hasta)}</span> <span class="muted">${a.via=="prueba"?"· prueba gratis":a.via=="iglesia"?"· cupo de "+esc(est.iglesia.nombre):""}</span>`:`<span class="chip" style="background:#FFF1D6;color:#8A5A00">Versión gratis${a.vencio?" · el plan terminó el "+fecha(a.vencio):""}</span>`;
+  const sy=lsG("eb_sync",null);
+  return `<div class="card" id="ebCuenta"><h2>Mi cuenta</h2><p style="margin:0"><b>${esc(y.nombre)}</b><br><span class="muted">${esc(y.correo)}</span></p><p>${estado}</p>
+   ${pend.length?`<p style="background:#FFF7E0;border-radius:10px;padding:8px">Tenemos un pago suyo en revisión. Le avisaremos pronto.</p>`:""}
+   ${a.via=="dueno"?`<button class="btn2" id="ebPrue">Compra de prueba de $1.000</button>`:a.premium&&a.via=="iglesia"?"":`<div class="row"><button class="btn" id="ebPag">${a.premium&&a.via=="personal"?"Renovar 3 meses más · $9.900":"Activar el Plan Estudio · $9.900"}</button></div>`}
+   <p class="muted" id="ebSync" style="margin:8px 0 0">${sy&&sy.dirty?"Guardando en la nube…":"✓ Sus notas, resaltados y estudios se guardan en la nube."}</p>
+   <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Pagos y recibos (${(est.pagos||[]).length})</summary>${(est.pagos||[]).length?(est.pagos||[]).map(p=>`<div class="item" style="cursor:default"><span>${esc(p.concepto)}<br><span class="muted">${fecha(p.fecha)} · recibo ${p.recibo||""}${p.hasta?" · hasta el "+fecha(p.hasta):""}</span></span><b>${peso(p.total)}</b></div>`).join(""):`<p class="muted">Aún no tiene pagos.</p>`}</details>
+   <details><summary style="cursor:pointer;font-weight:600">Avisos (${(est.avisos||[]).length})</summary>${(est.avisos||[]).map(v=>`<p class="muted" style="margin:6px 0">${fecha(v.fecha)} · ${esc(v.txt)}</p>`).join("")||`<p class="muted">Sin avisos.</p>`}</details>
+   <details><summary style="cursor:pointer;font-weight:600">Datos de la cuenta</summary><div class="stack" style="margin-top:8px"><label class="muted" for="ebNom">Nombre</label><div class="row"><input id="ebNom" value="${esc(y.nombre)}" style="flex:1"><button class="btn2" id="ebNomG">Guardar</button></div>
+    <div class="row"><button class="btn2" id="ebClave">Cambiar la contraseña</button><button class="btn2" id="ebCopia">Descargar mis datos</button><button class="btn2" id="ebBorrar" style="color:#9B1C1C">Borrar mi cuenta</button></div></div></details>
+   <div class="row" style="margin-top:12px"><button id="ebSalir">Cerrar sesión</button></div></div>`}
+ function cardIglesia(){const g=est&&est.iglesia;
+  if(g&&g.admin){const vig=g.pagadoHasta&&g.pagadoHasta>=hoyISO(),libres=g.cupos-g.usados;
+   return `<div class="card" id="ebIgl"><h2>${esc(g.nombre)}</h2><p class="muted" style="margin:0">Usted administra los cupos de su iglesia.</p>
+    <p>${vig?`<span class="chip">✓ ${g.cupos} cupos activos hasta el ${fecha(g.pagadoHasta)}</span>`:`<span class="chip" style="background:#FFF1D6;color:#8A5A00">${g.pagadoHasta?"Los cupos vencieron el "+fecha(g.pagadoHasta):"Cupos sin pagar"}</span>`}</p>
+    <p>Personas: <b>${g.usados} de ${g.cupos}</b>${vig?` · libres: ${libres}`:""}</p>
+    <div style="background:#E8F0FB;border-radius:12px;padding:10px;margin:8px 0"><p class="muted" style="margin:0">Código para su congregación</p><div class="row" style="align-items:center"><b style="font-size:22px;letter-spacing:1px">${esc(g.codigo)}</b><button class="btn2" id="iCop">Copiar invitación</button><button class="btn2" id="iNue">Código nuevo</button></div>
+     <p class="muted" style="margin:4px 0 0">Cada persona crea su cuenta en e-biblia.skynetgenesis.com y escribe este código.</p></div>
+    <h3>${vig?"Renovar o cambiar los cupos":"Pagar los cupos"}</h3><label class="muted" for="cupos">Número de personas</label><input id="cupos" type="number" min="${Math.max(5,g.usados)}" value="${Math.max(g.cupos,5)}" style="width:100%">
+    <div class="precio" style="margin-top:12px" id="totc"></div><p class="muted" id="detc">cada 3 meses</p><p class="muted" style="margin:0">Desde 20 personas: 10 % de descuento · desde 50 personas: 15 %.</p>
+    <button class="btn" id="pedirc" style="margin-top:10px">${vig?"Renovar 3 meses":"Pagar los cupos"}</button>
+    ${vig?`<h3 style="margin-top:14px">¿Necesita más cupos ya?</h3><p class="muted">Pague solo los días que faltan del período actual.</p><div class="row"><input id="iMas" type="number" min="1" value="5" style="width:110px"><button class="btn2" id="iAgr">Agregar cupos</button></div>`:""}
+    <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Personas en los cupos (${g.usados})</summary>${(g.miembros||[]).map(m=>`<div class="item" style="cursor:default"><span><b>${esc(m.nombre)}</b><br><span class="muted">${esc(m.correo)}</span></span>${m.id==est.yo.id?`<span class="chip">Usted</span>`:`<button class="btn2" data-ret="${esc(m.id)}" data-nom="${esc(m.nombre)}">Retirar</button>`}</div>`).join("")}</details>
+    <details><summary style="cursor:pointer;font-weight:600">Datos de la iglesia</summary><div class="stack" style="margin-top:8px"><input id="iNom" value="${esc(g.nombre)}" aria-label="Nombre de la iglesia"><input id="iCiu" value="${esc(g.ciudad||"")}" placeholder="Ciudad" aria-label="Ciudad"><button class="btn2" id="iGua">Guardar</button></div></details></div>`}
+  if(g)return `<div class="card" id="ebIgl"><h2>Para iglesias</h2><p>Su cuenta usa un cupo de <b>${esc(g.nombre)}</b>${g.pagadoHasta?`, al día hasta el ${fecha(g.pagadoHasta)}`:""}.</p><button class="btn2" id="iSal">Salir de los cupos de la iglesia</button></div>`;
+  return `<div class="card" id="ebIgl"><h2>Para iglesias</h2><p>El pastor compra cupos para su congregación en un solo pago y cada miembro entra con su propio correo y el código de la iglesia.</p>
+   <label class="muted" for="cupos">Número de personas</label><input id="cupos" type="number" min="5" value="${Math.max(5,+(S.cupos||20))}" style="width:100%">
+   <div class="precio" style="margin-top:12px" id="totc"></div><p class="muted" id="detc">cada 3 meses</p><p class="muted" style="margin:0">Desde 20 personas: 10 % de descuento · desde 50 personas: 15 %.</p>
+   <button class="btn" id="pedirc" style="margin-top:10px">Registrar mi iglesia y pagar los cupos</button><p class="muted">Pago con tarjeta, PSE, Nequi o llave Bre-B. Los cupos se activan solos cuando el pago queda aprobado.</p>
+   ${ses&&est&&est.registrado?`<h3>¿Su iglesia ya tiene cupos?</h3><div class="row"><input id="iCod" placeholder="IGL-AB12-CD34" style="flex:1"><button class="btn2" id="iUni">Unirme</button></div>${ERR("iUErr")}`:""}</div>`}
+ function enlazarMas(){
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on("#ebCre",()=>cuenta("crear"));on("#ebIng",()=>cuenta("ingresar"));on("#ebPag",e=>pagar("personal",null,e.target));on("#ebSalir",cerrarSesion);
+  on("#ebPrue",async e=>{try{const p=await rpc("pedido_prueba_dueno");abrirBold(p,e.target)}catch(x){toast(x.message)}});
+  on("#ebNomG",async()=>{try{await rpc("perfil_guardar",{p_nombre:$("#ebNom").value});await refrescar("Nombre guardado.")}catch(e){toast(e.message)}});
+  on("#ebClave",cambiarClave);on("#ebCopia",()=>{const b=new Blob([JSON.stringify({app:"e-Biblia",cuenta:est.yo,datos:misDatos(),fecha:new Date().toISOString()},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="e-biblia-mis-datos.json";a.click();toast("Se descargó la copia de sus datos.")});
+  on("#ebBorrar",()=>modal(`<h3>Borrar mi cuenta</h3><p>Se borran para siempre su perfil, sus notas, resaltados, estudios y avisos guardados en la nube. Los pagos ya hechos no se devuelven.</p><p class="muted">Escriba <b>BORRAR</b> para confirmar.</p><input id="bConf" style="width:100%">${ERR("bErr")}<div class="row" style="margin-top:10px"><button class="btn" id="bOk" style="background:#9B1C1C;border-color:#9B1C1C">Borrar para siempre</button><button id="bNo">Cancelar</button></div>`,()=>{
+   $("#bNo").onclick=cerrarM;$("#bOk").onclick=async()=>{if($("#bConf").value.trim().toUpperCase()!="BORRAR")return err("bErr","Escriba BORRAR para confirmar.");try{await rpc("borrar_mi_cuenta");cerrarM();lsS("eb_sync",null);await salir();ses=false;est=null;S.premium=false;pintarBarra();vista();toast("Su cuenta y sus datos fueron borrados.")}catch(e){err("bErr",e.message)}}}));
+  const g=est&&est.iglesia;
+  if($("#pedirc"))$("#pedirc").onclick=e=>{const n=Math.max(5,parseInt($("#cupos").value)||5);
+   if(!ses||!est||!est.registrado)return cuenta("crear",{motivo:"Cree su cuenta para registrar su iglesia y pagar los cupos.",luego:()=>{location.hash="mas"}});
+   if(g&&g.admin)return pagar("cupos",n,e.target);
+   modal(`<h3>Registrar su iglesia</h3><p class="muted">Usted queda como administrador de los cupos (su cuenta usa uno de ellos).</p><form id="fIgl" class="stack"><label class="muted" for="gNom">Nombre de la iglesia</label><input id="gNom" required><label class="muted" for="gCiu">Ciudad</label><input id="gCiu">${ERR("gErr")}<div class="row"><button class="btn" id="gBtn">Registrar y pagar ${n} cupos</button><button type="button" id="gNo">Cancelar</button></div></form>`,()=>{
+    $("#gNo").onclick=cerrarM;$("#fIgl").onsubmit=async ev=>{ev.preventDefault();const fin=ocupado($("#gBtn"));try{await rpc("iglesia_crear",{p_nombre:$("#gNom").value,p_ciudad:$("#gCiu").value});await cargar();cerrarM();vista();pagar("cupos",n)}catch(x){err("gErr",x.message)}finally{fin()}}})};
+  on("#iUni",()=>unirse($("#iCod").value,"iUErr"));
+  on("#iSal",()=>modal(`<h3>Salir de los cupos</h3><p>Su cuenta deja de usar el cupo de ${esc(g.nombre)}. Sus notas siguen guardadas.</p><div class="row"><button class="btn" id="sOk">Salir</button><button id="sNo">Cancelar</button></div>`,()=>{$("#sNo").onclick=cerrarM;$("#sOk").onclick=async()=>{try{await rpc("iglesia_salir");cerrarM();await refrescar("Salió de los cupos de la iglesia.")}catch(e){toast(e.message)}}}));
+  on("#iCop",()=>{const t=`Hola. Nuestra iglesia ${g.nombre} le regala el Plan Estudio de e-Biblia. 1) Entre a https://e-biblia.skynetgenesis.com 2) Toque «Ingresar» › «Crear cuenta gratis» 3) Escriba el código ${g.codigo}`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Invitación copiada: péguela en el grupo de su iglesia."),()=>modal(`<h3>Copie la invitación</h3><textarea style="width:100%;min-height:120px">${esc(t)}</textarea><div class="row"><button class="btn" id="mx">Listo</button></div>`,()=>$("#mx").onclick=cerrarM))});
+  on("#iNue",()=>modal(`<h3>Código nuevo</h3><p>El código actual deja de servir para entrar. Quienes ya están en los cupos siguen igual.</p><div class="row"><button class="btn" id="cOk">Cambiar el código</button><button id="cNo">Cancelar</button></div>`,()=>{$("#cNo").onclick=cerrarM;$("#cOk").onclick=async()=>{try{await rpc("iglesia_codigo_nuevo");cerrarM();await refrescar("Código cambiado.")}catch(e){toast(e.message)}}}));
+  on("#iAgr",e=>{const k=parseInt($("#iMas").value)||0;if(k<1)return toast("Escriba cuántos cupos quiere agregar.");pagar("agregar",k,e.target)});
+  on("#iGua",async()=>{try{await rpc("iglesia_datos",{p_nombre:$("#iNom").value,p_ciudad:$("#iCiu").value});await refrescar("Datos de la iglesia guardados.")}catch(e){toast(e.message)}});
+  $$("[data-ret]").forEach(b=>b.onclick=()=>modal(`<h3>Retirar a ${esc(b.dataset.nom)}</h3><p>Su cupo queda libre para otra persona. Sus notas no se borran.</p><div class="row"><button class="btn" id="rOk">Retirar</button><button id="rNo">Cancelar</button></div>`,()=>{$("#rNo").onclick=cerrarM;$("#rOk").onclick=async()=>{try{await rpc("iglesia_retirar",{p_user:b.dataset.ret});cerrarM();await refrescar("Persona retirada: el cupo quedó libre.")}catch(e){toast(e.message)}}}))}
+ function cambiarClave(){modal(`<h3>Cambiar la contraseña</h3><form id="fCam" class="stack">${campoClave("aAct","Contraseña actual","current-password")}${campoClave("aNue","Contraseña nueva (mínimo 10 caracteres, con letras y números)")}${campoClave("aNu2","Escríbala otra vez")}${ERR("aErr")}<div class="row"><button class="btn" id="aBtn">Cambiar</button><button type="button" id="aNo">Cancelar</button></div></form>`,()=>{ojos();$("#aNo").onclick=cerrarM;
+  $("#fCam").onsubmit=async ev=>{ev.preventDefault();const k=$("#aNue").value,ec=errClave(k,est&&est.yo&&est.yo.correo);if(ec)return err("aErr",ec);if(k!==$("#aNu2").value)return err("aErr","Las dos contraseñas no son iguales.");
+   const fin=ocupado($("#aBtn"));try{if(!EBC.test)await authPost("/change-password",{currentPassword:$("#aAct").value,newPassword:k,revokeOtherSessions:false});cerrarM();toast("Contraseña cambiada.")}catch(e){err("aErr",e.message)}finally{fin()}}})}
+
+ /* ---------- Superadministrador ---------- */
+ async function rSuper(V){V.innerHTML=`<div class="card"><b>Cargando el panel…</b></div>`;try{adm=await rpc("adm_estado")}catch(e){V.innerHTML=`<div class="card"><p>${esc(e.message)}</p></div>`;return}
+  const a=adm,t=a.totales,q=(lsG("eb_admq","")||"").toLowerCase();
+  const fila=u=>`<tr><td><b>${esc(u.nombre)}</b><br><span class="muted">${esc(u.correo)}</span></td><td>${u.acceso.premium?`✓ ${esc(u.acceso.via)} hasta ${fecha(u.acceso.hasta)}`:"Gratis"}${u.iglesia?`<br><span class="muted">${esc(u.iglesia)}</span>`:""}</td><td class="muted">${fecha(u.creado)}<br>${u.ultimo?"últ. "+fecha(u.ultimo):""}</td><td>${u.bloqueado?`<span class="chip" style="background:#FDECEC;color:#9B1C1C">Bloqueada</span> <button class="btn2" data-des="${esc(u.correo)}">Desbloquear</button>`:`<button class="btn2" data-blo="${esc(u.correo)}">Bloquear</button>`}</td></tr>`;
+  const us=a.usuarios.filter(u=>!q||(u.nombre+" "+u.correo).toLowerCase().includes(q));
+  V.innerHTML=`<div class="card" style="margin-bottom:14px;background:#1E3A5F;color:#fff"><h2 style="color:#fff;margin:0">Superadministrador · e-Biblia</h2><p style="margin:4px 0 0;color:#BFD3EE">${esc(est.email||SUPER)} · Modo Superadministrador: ve todo el Plan Estudio para revisar la calidad.</p></div>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px">${[["Cuentas",t.usuarios],["Con Plan Estudio",t.activos],["Iglesias",t.iglesias],["Ventas del mes",peso(t.ventasMes)]].map(x=>`<div class="card"><p class="muted" style="margin:0">${x[0]}</p><div class="precio">${x[1]}</div></div>`).join("")}</div>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start">
+   <div class="card"><h3>Avisos</h3>${(est.avisos||[]).slice(0,15).map(v=>`<p class="muted" style="margin:6px 0">${v.leido?"":"● "}${fecha(v.fecha)} · ${esc(v.txt)}</p>`).join("")||`<p class="muted">Sin avisos.</p>`}
+    <div class="row"><button class="btn" id="sPrue">Pago de prueba de $1.000</button><button id="sLei">Marcar leídos</button><button id="sSal">Cerrar sesión</button></div></div>
+   <div class="card"><h3>Pagos para revisar (${a.revisar.length})</h3><p class="muted">Solo pagos que Bold aprobó y no se aplicaron solos. Nada se regala: siempre con motivo.</p>${a.revisar.map(r=>`<div class="item" style="cursor:default;flex-wrap:wrap"><span><b>${esc(r.concepto)}</b> · ${peso(r.total)}<br><span class="muted">${esc(r.correo||"")} · ${esc(r.nota||"")} · ref ${esc(r.ref||"")}</span></span><span class="row"><button class="btn2" data-apl="${esc(r.pedido)}">Aplicar</button><button class="btn2" data-anu="${esc(r.pedido)}">Anular</button></span></div>`).join("")||`<p class="muted">No hay pagos para revisar.</p>`}</div>
+   <div class="card" style="grid-column:1/-1"><h3>🔐 Cuentas y accesos (${a.usuarios.length})</h3><p class="muted">Las contraseñas se guardan cifradas y nadie puede verlas (Ley 1581). Si alguien la olvidó, use «¿Olvidó su contraseña?» con su correo.</p>
+    <div class="row"><input id="sBus" placeholder="Buscar por nombre o correo" value="${esc(q)}" style="flex:1"><button class="btn2" id="sCsv">Descargar CSV</button></div>
+    <div style="overflow:auto;max-height:480px"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left"><th>Persona</th><th>Plan</th><th>Fechas</th><th></th></tr></thead><tbody>${us.slice(0,300).map(fila).join("")}</tbody></table></div></div>
+   <div class="card"><h3>Iglesias (${a.iglesias.length})</h3>${a.iglesias.map(g=>`<div class="item" style="cursor:default"><span><b>${esc(g.nombre)}</b> ${g.ciudad?"· "+esc(g.ciudad):""}<br><span class="muted">${g.usados}/${g.cupos} cupos · ${g.pagadoHasta?"hasta "+fecha(g.pagadoHasta):"sin pagar"} · ${esc(g.admin||"")}</span></span></div>`).join("")||`<p class="muted">Aún no hay iglesias.</p>`}</div>
+   <div class="card"><h3>Pagos (${a.pagos.length})</h3>${a.pagos.slice(0,60).map(p=>`<div class="item" style="cursor:default"><span>${esc(p.concepto)}<br><span class="muted">${fecha(p.fecha)} · ${esc(p.correo||"")} · recibo ${p.recibo||""} · ref ${esc(p.ref||"")}</span></span><b>${peso(p.total)}</b></div>`).join("")||`<p class="muted">Aún no hay pagos.</p>`}</div>
+   <div class="card"><h3>Avisos de Bold</h3>${a.bold.slice(0,20).map(b=>`<p class="muted" style="margin:4px 0">${fecha(b.fecha)} · ${peso(b.valor)} · ${esc(b.resultado)} · ${esc(b.ref||"")}</p>`).join("")||`<p class="muted">Aún no hay avisos de Bold.</p>`}
+    <h3>Precios</h3><p class="muted">Plan Estudio ${peso(a.precios.est)} · cupo ${peso(a.precios.c1)} · desde 20: ${peso(a.precios.c20)} · desde 50: ${peso(a.precios.c50)} (cada 3 meses). Deben ser iguales en el firmador de Bold.</p></div>
+   <div class="card"><h3>Bitácora</h3>${a.bitacora.slice(0,30).map(b=>`<p class="muted" style="margin:4px 0">${fecha(b.fecha)} · ${esc(b.accion)} · ${esc(b.detalle||"")}</p>`).join("")||`<p class="muted">Sin movimientos.</p>`}</div></div>`;
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on("#sSal",cerrarSesion);on("#sLei",async()=>{await rpc("avisos_leidos").catch(()=>{});await refrescar()});
+  on("#sPrue",async e=>{try{const p=await rpc("adm_pago_prueba");abrirBold(p,e.target)}catch(x){toast(x.message)}});
+  $("#sBus").onchange=e=>{lsS("eb_admq",e.target.value);rSuper(V)};
+  on("#sCsv",()=>{const c=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`,rows=[["Nombre","Correo","Plan","Hasta","Iglesia","Creada","Último ingreso","Bloqueada"]].concat(a.usuarios.map(u=>[u.nombre,u.correo,u.acceso.premium?u.acceso.via:"gratis",u.acceso.hasta||"",u.iglesia||"",u.creado,u.ultimo||"",u.bloqueado||""]));
+   const b=new Blob(["﻿"+rows.map(r=>r.map(c).join(";")).join("\n")],{type:"text/csv"}),x=document.createElement("a");x.href=URL.createObjectURL(b);x.download="e-biblia-cuentas.csv";x.click();toast("Se descargó el archivo de cuentas.")});
+  const motivo=(tit,f)=>modal(`<h3>${tit}</h3><label class="muted" for="mMot">Motivo (obligatorio)</label><input id="mMot" style="width:100%">${ERR("mErr")}<div class="row" style="margin-top:10px"><button class="btn" id="mOk">Confirmar</button><button id="mNo">Cancelar</button></div>`,()=>{$("#mNo").onclick=cerrarM;$("#mOk").onclick=async()=>{const m=$("#mMot").value.trim();if(m.length<5)return err("mErr","Escriba el motivo.");try{await f(m);cerrarM();rSuper(V);toast("Hecho.")}catch(e){err("mErr",e.message)}}});
+  $$("[data-blo]").forEach(b=>b.onclick=()=>motivo("Bloquear "+b.dataset.blo,m=>rpc("adm_bloquear",{p_email:b.dataset.blo,p_motivo:m})));
+  $$("[data-des]").forEach(b=>b.onclick=async()=>{try{await rpc("adm_bloquear",{p_email:b.dataset.des,p_motivo:""});rSuper(V);toast("Cuenta desbloqueada.")}catch(e){toast(e.message)}});
+  $$("[data-apl]").forEach(b=>b.onclick=()=>motivo("Aplicar el pago",m=>rpc("adm_revisar_pedido",{p_pedido:b.dataset.apl,p_aplicar:true,p_motivo:m})));
+  $$("[data-anu]").forEach(b=>b.onclick=()=>motivo("Anular el pedido",m=>rpc("adm_revisar_pedido",{p_pedido:b.dataset.anu,p_aplicar:false,p_motivo:m})))}
+ function rMas(V){if(est&&est.superadmin){rSuper(V);return true}return false}
+
+ /* ---------- arranque ---------- */
+ async function iniciar(){desdeCache();pintarBarra();
+  try{if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+  const qs=new URLSearchParams(location.search),limpiar=()=>history.replaceState(null,"",location.pathname+location.hash);
+  if(qs.get("token")){const t=qs.get("token");limpiar();cuenta("nueva",{token:t});return}
+  if(qs.get("error")){limpiar();cuenta("recuperar",{vencido:true});return}
+  const ref=qs.get("bold-order-id");if(ref)limpiar();
+  if(await haySesion()){await entrar();if(ref||lsG("eb_pago_pend",null))esperarPago(ref||"")}
+  else{ses=false;est=null;S.premium=false;pintarBarra();vista();if(ref)verificar(ref)}
+  const h=location.hash;if(h=="#sg")cuenta("super");else if(/^#registro/.test(h)&&!ses)cuenta("crear",{codigo:(h.match(/codigo=([\w-]+)/)||[])[1]||""});else if(h=="#ingresar"&&!ses)cuenta("ingresar")}
+ window.addEventListener("hashchange",()=>{const h=location.hash;if(h=="#sg")cuenta("super");else if(/^#registro/.test(h)&&!ses)cuenta("crear",{codigo:(h.match(/codigo=([\w-]+)/)||[])[1]||""});else if(h=="#ingresar"&&!ses)cuenta("ingresar")});
+ return {iniciar,necesita,cambio,banner,enlazarBanner,cardCuenta,cardIglesia,enlazarMas,rMas,cuenta,pagar};
+})():null;
+
+async function load(v){if(D[v])return D[v];const r=await fetch("data/"+v+".json");D[v]=await r.json();return D[v]}
+async function loadX(){if(!XR)XR=await (await fetch("data/xref.json")).json();return XR}
+async function loadS(){if(!STR)STR=await (await fetch("data/strong.json")).json();return STR}
+const key=(b,c,v)=>b+"."+(c+1)+"."+(v+1);
+const parseKey=k=>{const[b,c,v]=k.split(".").map(Number);return{b,c:c-1,v:v-1}};
+const refTxt=k=>{const m=/^(\d+)\.(\d+)\.(\d+)(?:-(?:(\d+)\.)?(\d+)\.(\d+))?$/.exec(k);if(!m)return k;let s=LIB[+m[1]][0]+" "+m[2]+":"+m[3];if(m[6]){if(m[4]&&m[4]!=m[1])s+="–"+LIB[+m[4]][1]+" "+m[5]+":"+m[6];else s+=(m[5]!=m[2]?"–"+m[5]+":":"–")+m[6]}return s};
+const plain=t=>t.replace(/\{[HG\d,]+\}/g,"");
+function vtext(v,b,c,i){const d=D[v];return d&&d[b]&&d[b][c]&&d[b][c][i]!=null?plain(d[b][c][i]):""}
+/* citas */
+function findBook(s){s=fold(s).replace(/[\s.]/g,"");if(!s)return -1;
+ for(let i=0;i<66;i++)if(fold(LIB[i][1])===s)return i;
+ const al={jn:42,juan:42,sal:18,salmo:18,ps:18,mc:40,mar:40,stgo:58,sant:58,apoc:65,rev:65,hech:43,hch:43,cant:21,gen:0,ex:1,lev:2,num:3,deut:4,prov:19,ecl:20,is:22,isa:22,flp:49,fil:49,flm:56,tit:55,heb:57,ro:44,rom:44,mt:39,lc:41,ef:48,gal:47,ga:47,col:50,jud:64,ap:65};
+ if(al[s]!=null)return al[s];
+ for(let i=0;i<66;i++)if(fold(LIB[i][0]).replace(/\s/g,"").startsWith(s))return i;return -1}
+function parseRef(q){const m=/^\s*(\d?\s*[a-zA-ZáéíóúÁÉÍÓÚñÑ.]+)\s*(\d+)?(?:\s*[:.,]\s*(\d+)(?:\s*-\s*(\d+))?)?\s*$/.exec(q);if(!m)return null;const b=findBook(m[1]);if(b<0)return null;return{b,c:m[2]?(+m[2]-1):0,v:m[3]?(+m[3]-1):null}}
+/* navegación */
+const VISTAS=[["inicio","⌂","Inicio"],["leer","📖","Leer"],["buscar","🔍","Buscar"],["estudios","✎","Estudios"],["biblioteca","★","Mi biblioteca"],["planes","✓","Planes"],["herr","🧭","Herramientas"],["mas","☰","Recursos"]];
+$("#navt").innerHTML=VISTAS.map(v=>`<button data-v="${v[0]}">${v[2]}</button>`).join("");
+$("#navb").innerHTML=VISTAS.filter(v=>!["biblioteca","planes"].includes(v[0])).map(v=>`<button data-v="${v[0]}"><span>${v[1]}</span>${v[0]=="mas"?"Más":v[0]=="herr"?"Atlas":v[2]}</button>`).join("");
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
+function vista(){let h=location.hash.slice(1)||"inicio";if(!VISTAS.some(v=>v[0]==h))h="inicio";
+ document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==(h=="leer"?"leer":"v-"+h)));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==h));
+ ({inicio:rInicio,leer:rLeer,buscar:()=>{},estudios:rEstudios,biblioteca:rBib,planes:rPlanes,herr:rHerr,mas:rMas})[h]();if(h=="inicio"&&EB)EB.enlazarBanner();window.scrollTo(0,0)}
+window.addEventListener("hashchange",vista);
+function ir(b,c,v){S.b=b;S.c=c;save();sel=v!=null?key(b,c,v):null;if(location.hash!="#leer")location.hash="leer";else rLeer();
+ if(v!=null)setTimeout(()=>{const e=document.querySelector(`[data-k="${sel}"]`);if(e)e.scrollIntoView({block:"center",behavior:"smooth"});rPanel()},120)}
+$("#goref").onsubmit=e=>{e.preventDefault();const r=parseRef($("#refin").value);if(!r){toast("No reconocí esa cita. Pruebe: Juan 3:16 o Sal 23");return}
+ const n=D.rv1909[r.b].length;if(r.c>=n){toast(LIB[r.b][0]+" tiene "+n+" capítulos");return}$("#refin").value="";$("#refin").blur();ir(r.b,r.c,r.v)};
+/* lector */
+$("#selLibro").innerHTML=LIB.map((l,i)=>`<option value="${i}">${l[0]}</option>`).join("");
+
+$("#selLibro").onchange=e=>{S.b=+e.target.value;S.c=0;sel=null;save();rLeer()};
+$("#selCap").onchange=e=>{S.c=+e.target.value;sel=null;save();rLeer()};
+$("#prev").onclick=()=>{if(S.c>0)S.c--;else if(S.b>0){S.b--;S.c=D.rv1909[S.b].length-1}sel=null;save();rLeer();window.scrollTo(0,0)};
+$("#next").onclick=()=>{if(S.c<D.rv1909[S.b].length-1)S.c++;else if(S.b<65){S.b++;S.c=0}sel=null;save();rLeer();window.scrollTo(0,0)};
+$("#segVer").onclick=e=>{const v=e.target.dataset.v;if(v){S.ver=v;save();rLeer()}};
+$("#selPar").onchange=e=>{S.par=e.target.value;save();rLeer()};
+$("#chkStrong").onchange=e=>{S.strong=e.target.checked;save();rLeer()};
+$("#fmenos").onclick=()=>{S.font=Math.max(14,S.font-1);save();$("#texto").style.fontSize=S.font+"px"};
+$("#fmas").onclick=()=>{S.font=Math.min(30,S.font+1);save();$("#texto").style.fontSize=S.font+"px"};
+function verseHTML(v,b,c,i,k){const raw=D[v][b][c][i]||"";let t;
+ if(v=="kjv")t=esc(raw).replace(/([^{}A-Za-z]*)([^{}]*?)\{([HG\d,]+)\}/g,(m,pre,w,n)=>{const ns=n.split(",");return pre+`<span class="w" data-s="${ns[ns.length-1]}" data-all="${n}">${w}</span>`+(S.strong?`<span class="sn">${ns.join(" ")}</span>`:"")});
+ else t=esc(raw);
+ const hl=S.hl[k],mk=(S.notes[k]?'<span class="mk" title="Tiene nota">✎</span>':"")+(S.bm.includes(k)?'<span class="mk" title="Marcador">★</span>':"");
+ return `<span class="v${hl?" h"+hl:""}${sel==k?" sel":""}" data-k="${k}"><sup>${i+1}</sup>${t}${mk}</span> `}
+async function rLeer(){aplicarESW();const b=S.b,c=S.c;if(rLeer.k!=b+"."+c){lugSel=null;perSel=null;rLeer.k=b+"."+c}await load(S.ver);if(S.par)await load(S.par);if(S.inter&&S.premium)try{await loadIN(b)}catch(e){toast("No se pudo cargar el interlineal")}
+ $("#selLibro").value=b;$("#selCap").innerHTML=D.rv1909[b].map((x,i)=>`<option value="${i}">Capítulo ${i+1}</option>`).join("");$("#selCap").value=c;
+ document.querySelectorAll("#segVer button").forEach(x=>x.classList.toggle("on",x.dataset.v==S.ver));$("#selPar").value=S.par;
+ $("#chkStrong").checked=S.strong;$("#lblStrong").style.display=(S.ver=="kjv"||S.par=="kjv")?"":"none";
+ const T=$("#texto");T.style.fontSize=S.font+"px";const n=D[S.ver][b][c].length;const title=`<h2>${esc(LIB[b][0])} ${c+1}</h2>`;
+ const col=v=>D[v][b][c].map((x,i)=>verseHTML(v,b,c,i,key(b,c,i))).join("");
+ if(S.par&&S.par!=S.ver){T.innerHTML=title+`<div class="cols">`+D[S.ver][b][c].map((x,i)=>`<div>${i==0?`<div class="colh">${VER[S.ver]}</div>`:""}${verseHTML(S.ver,b,c,i,key(b,c,i))}</div><div>${i==0?`<div class="colh">${VER[S.par]}</div>`:""}${verseHTML(S.par,b,c,i,key(b,c,i))}</div>`).join("")+`</div>`}
+ else if(S.inter&&S.premium&&IN[b])T.innerHTML=title+D[S.ver][b][c].map((x,i)=>verseHTML(S.ver,b,c,i,key(b,c,i))+ilHTML(b,c,i)).join("");
+ else T.innerHTML=title+`<p>${col(S.ver)}</p>`;
+ T.classList.toggle("inter",!!(S.inter&&S.premium));$("#binter").classList.toggle("btn",!!(S.inter&&S.premium));$("#binter").classList.toggle("btn2",!(S.inter&&S.premium));
+ T.innerHTML+=`<div class="nav2"><button id="p2">‹ Anterior</button><span class="muted">${VERL[S.ver]} · ${n} versículos</span><button id="n2">Siguiente ›</button></div>`;
+ $("#p2").onclick=$("#prev").onclick;$("#n2").onclick=$("#next").onclick;rLib();if(esw())T.scrollTop=0;rPanel()}
+$("#texto").onclick=e=>{const iw=e.target.closest(".iw");if(iw){dicc=iw.dataset.s;ptab="dicc";rPanel(true);return}const w=e.target.closest(".w");if(w){if(!plan("el diccionario hebreo y griego"))return;dicc=w.dataset.s;ptab="dicc";const vv=e.target.closest(".v");if(vv)sel=vv.dataset.k;marcarSel();rPanel(true);return}
+ const v=e.target.closest(".v");if(!v)return;sel=sel==v.dataset.k&&window.innerWidth>1000?null:v.dataset.k;if(ptab=="dicc")ptab="vers";marcarSel();rPanel(true)};
+function marcarSel(){document.querySelectorAll("#texto .v").forEach(x=>x.classList.toggle("sel",x.dataset.k==sel))}
+document.querySelectorAll(".tabs button[data-t]").forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t=="nota"&&!plan("las notas y temas"))return;if(t=="dicc"&&!plan("el diccionario hebreo y griego"))return;if(t=="per"&&!plan("los personajes y genealogías"))return;ptab=t;rPanel()});
+$("#cerrarP").onclick=()=>{$("#panel").classList.remove("abre");sel=null;marcarSel()};
+function abrirTab(t){ptab=t;rPanel(true)}
+async function rPanel(abrir){if(esw())return rESW();document.querySelectorAll(".tabs button[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t==ptab));
+ if(abrir)$("#panel").classList.add("abre");return rTab($("#pbody"),ptab)}
+async function rTab(P,ptab){if(esw()&&!S.premium&&["dicc","nota","per"].includes(ptab)){P.innerHTML=lockMini(ptab=="dicc"?"Diccionario hebreo y griego":ptab=="nota"?"Notas de estudio":"Personajes y genealogías");return}
+ if(ptab=="dicc")return rDicc(P);if(ptab=="lug")return rLug(P);if(ptab=="per")return rPer(P);
+ if(!sel){P.innerHTML=`<div class="empty">Toque un versículo para compararlo en las 4 versiones, ver sus referencias cruzadas, resaltarlo y escribir su nota.<br><br>En la KJV, toque una palabra para ver su significado en hebreo o griego (Strong).</div>`;return}
+ const {b,c,v}=parseKey(sel);const R=refTxt(sel);
+ if(ptab=="nota"){P.innerHTML=`<h3>${esc(R)}</h3><p class="muted">Su nota queda guardada en este equipo y aparece en Mi biblioteca.</p><textarea id="tnota" placeholder="Escriba su reflexión, bosquejo o comentario…">${esc(S.notes[sel]||"")}</textarea>
+  <p class="muted" style="margin:10px 0 4px">Temas (separados por coma)</p><input id="ttags" style="width:100%" value="${esc((S.tags[sel]||[]).join(", "))}" placeholder="fe, gracia, oración">
+  <div class="row" style="margin-top:12px"><button class="btn" id="gnota">Guardar nota</button>${S.notes[sel]?`<button id="bnota">Borrar nota</button>`:""}</div>`;
+  $("#gnota").onclick=()=>{const t=$("#tnota").value.trim();if(t)S.notes[sel]=t;else delete S.notes[sel];const tg=$("#ttags").value.split(",").map(x=>x.trim()).filter(Boolean);if(tg.length)S.tags[sel]=tg;else delete S.tags[sel];save();rLeer();toast("Nota guardada en Mi biblioteca › Notas")};
+  if($("#bnota"))$("#bnota").onclick=()=>{delete S.notes[sel];save();rLeer();toast("Nota borrada")};return}
+ await Promise.all(Object.keys(VER).map(load));await loadX();if(S.premium)try{await loadIN(b)}catch(e){}
+ const xs=XR[sel]||[];
+ P.innerHTML=`<h3>${esc(R)}</h3>
+  <div class="row"><button class="${S.bm.includes(sel)?"btn":"btn2"}" id="bbm">${S.bm.includes(sel)?"★ Marcado":"☆ Marcar"}</button><button class="btn2" id="bcp">Copiar</button><button class="btn2" id="bins">＋ A estudio</button><button class="btn2" id="bimg">🖼 Imagen</button><button class="btn2" id="bguia">📋 Guía del pasaje</button></div>
+  <p class="muted" style="margin:12px 0 0">Resaltar</p><div class="sw">${COLS.map((c,i)=>`<button style="background:${c}" data-h="${i+1}" aria-label="Color ${i+1}">${S.hl[sel]==i+1?"✓":""}</button>`).join("")}<button data-h="0" aria-label="Quitar resaltado">✕</button></div>
+  ${(S.tags[sel]||[]).map(t=>`<span class="chip">#${esc(t)}</span>`).join("")}
+  ${S.premium?(()=>{const w=palabras(b,c,v);return w.length?`<h3 style="margin-top:14px">En el original</h3><div class="il${b<39?" he":""}">${w.map(x=>`<button class="iw" data-s="${esc(x[3])}"><span class="o">${esc(x[0])}</span><span class="g">${esc(x[2])}</span></button>`).join("")}</div>`:""})():`<h3 style="margin-top:14px">En el original</h3><button class="btn2" id="vorig">🔒 Ver el hebreo o griego con el Plan Estudio</button>`}
+  <h3 style="margin-top:14px">Comparar versiones</h3>${Object.keys(VER).map(k=>`<div class="cmp"><b>${VERL[k]}</b>${esc(vtext(k,b,c,v))}</div>`).join("")}
+  ${(()=>{const cs=comentariosDe(b,c,v);return cs.length?`<h3 style="margin-top:14px">Comentarios</h3>`+cs.map(x=>`<div class="cmp"><b>${esc(x[0])}</b><span style="white-space:pre-wrap">${esc(x[1])}</span></div>`).join(""):""})()}
+  <h3 style="margin-top:14px">Referencias cruzadas <span class="muted">(${xs.length})</span></h3>
+  ${!S.premium&&xs.length?`<p class="muted">Este versículo tiene ${xs.length} referencias cruzadas.</p><button class="btn" id="vxr">🔒 Verlas con el Plan Estudio</button>`:xs.length?xs.map(x=>{const p=parseKey(x.split("-")[0]);return `<button class="xr" data-x="${x.split("-")[0]}"><b>${esc(refTxt(x))}</b> ${esc(vtext(S.ver=="kjv"?"kjv":S.ver,p.b,p.c,p.v).slice(0,140))}</button>`}).join(""):`<p class="muted">Este versículo no tiene referencias registradas.</p>`}
+  <p class="muted" style="margin-top:8px">Fuente: OpenBible.info, ordenadas por relevancia.</p>`;
+ $("#bimg").onclick=()=>imagenVers(sel);$("#bguia").onclick=()=>guia(sel);if($("#vorig"))$("#vorig").onclick=()=>plan("el interlineal hebreo y griego");
+ P.querySelectorAll(".iw").forEach(x=>x.onclick=()=>{dicc=x.dataset.s;abrirTab("dicc")});
+ $("#bbm").onclick=()=>{if(!plan("los marcadores"))return;const i=S.bm.indexOf(sel);if(i<0){S.bm.unshift(sel);toast("Marcador guardado en Mi biblioteca")}else S.bm.splice(i,1);save();rLeer()};
+ $("#bcp").onclick=()=>{const t=vtext(S.ver,b,c,v)+" — "+R+" ("+VER[S.ver]+")";navigator.clipboard.writeText(t).then(()=>toast("Versículo copiado"),()=>toast("No se pudo copiar"))};
+ $("#bins").onclick=()=>{if(plan("los estudios"))insertarEnEstudio(sel)};
+ P.querySelectorAll(".sw button").forEach(x=>x.onclick=()=>{if(!plan("el resaltado de colores"))return;const h=+x.dataset.h;if(h)S.hl[sel]=h;else delete S.hl[sel];save();rLeer()});
+ if($("#vxr"))$("#vxr").onclick=()=>plan("las referencias cruzadas");
+ P.querySelectorAll(".xr").forEach(x=>x.onclick=()=>{const p=parseKey(x.dataset.x);ir(p.b,p.c,p.v)})}
+async function rDicc(P){if(!dicc){P.innerHTML=`<div class="empty">Toque una palabra en <b>אΩ Original</b> o en la versión <b>KJV</b> para ver su raíz hebrea o griega.<br><br>También puede escribir un número:</div><form id="fsn" class="row"><input id="isn" placeholder="H430 o G26" style="flex:1"><button class="btn">Ver</button></form>${MODS.some(m=>m.tipo=="diccionario")?`<h3 style="margin-top:16px">Mis diccionarios</h3><form id="fdi" class="row"><input id="idi" placeholder="Palabra, ej. gracia" style="flex:1"><button class="btn2">Buscar</button></form><div id="rdi"></div>`:""}`;
+ if($("#fdi"))$("#fdi").onsubmit=e=>{e.preventDefault();const r=buscarDicc($("#idi").value.trim());$("#rdi").innerHTML=r.length?r.map(x=>`<div class="cmp"><b>${esc(x[1])} · ${esc(x[0])}</b><span style="white-space:pre-wrap">${esc(x[2])}</span></div>`).join(""):`<p class="muted">Sin resultados.</p>`};$("#fsn").onsubmit=e=>{e.preventDefault();dicc=$("#isn").value.trim().toUpperCase().replace(/^([HG])0*/,"$1");rPanel()};return}
+ await loadS();const e=STR[dicc];
+ if(!e){P.innerHTML=`<p>No encontré ${esc(dicc)}.</p>`;dicc=null;return}
+ P.innerHTML=`<div class="ent"><p class="muted">${dicc[0]=="H"?"Hebreo":"Griego"} · Strong ${esc(dicc)}</p><div class="lem">${esc(e.l)}</div>
+  <p><b>${esc(e.x)}</b> ${e.p?`<span class="muted">(${esc(e.p)})</span>`:""}</p>
+  <h3>Significado</h3>${e.es?`<p style="font-size:19px;font-weight:600;color:#1D4F86">${esc(e.es)}</p>`:`<p class="muted">Significado en español en preparación para esta palabra. Abajo está la definición original.</p>`}
+  <details ${e.es?"":"open"}><summary class="muted" style="cursor:pointer">Definición original de Strong (1890, en inglés)</summary><p>${linkS(e.d)}</p>${e.k?`<p><b>En la KJV:</b> ${linkS(e.k)}</p>`:""}${e.o?`<p><b>Origen:</b> ${linkS(e.o)}</p>`:""}</details>
+  <div class="row"><button class="btn" id="conc">Buscar todos los versículos (concordancia)</button><button id="otro">Otro número</button></div></div>`;
+ P.querySelectorAll("[data-sn]").forEach(a=>a.onclick=()=>{dicc=a.dataset.sn;rPanel()});
+ $("#conc").onclick=()=>{$("#q").value=dicc;$("#qv").value="kjv";location.hash="buscar";buscar()};$("#otro").onclick=()=>{dicc=null;rPanel()}}
+const linkS=t=>esc(t).replace(/\b([HG])(\d+)\b/g,'<a href="javascript:void 0" data-sn="$1$2" style="color:#2B5C8A">$1$2</a>');
+/* búsqueda */
+const AC={a:"[aáàä]",e:"[eéèë]",i:"[iíìï]",o:"[oóòö]",u:"[uúùü]",n:"[nñ]"};
+const rx=w=>fold(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/[aeioun]/g,c=>AC[c]);
+$("#fbus").onsubmit=e=>{e.preventDefault();buscar()};
+async function buscar(){const q=$("#q").value.trim(),R=$("#qres");if(!q){R.innerHTML=`<div class="empty">Escriba qué buscar.</div>`;return}
+ let v=$("#qv").value;const sn=/^[HG]0*\d+$/i.test(q)?q.toUpperCase().replace(/^([HG])0*/,"$1"):null;if(sn){v="kjv";$("#qv").value="kjv"}
+ R.innerHTML=`<div class="empty">Buscando…</div>`;await load(v);const d=D[v];
+ const ws=q.split(/\s+/).filter(Boolean),pc=$("#qp").checked,m=$("#qm").value,a=$("#qa").value;
+ const B=pc?"(?<![\\p{L}])":"",E=pc?"(?![\\p{L}])":"";
+ let tests,hi;
+ if(sn){const r=new RegExp("[{,]"+sn+"[,}]");tests=[t=>r.test(t)];hi=null}
+ else if(m=="frase"){const r=new RegExp(B+ws.map(rx).join("\\s+")+E,"iu");tests=[t=>r.test(t)];hi=new RegExp(r.source,"giu")}
+ else{const rs=ws.map(w=>new RegExp(B+rx(w)+E,"iu"));tests=m=="todas"?[t=>rs.every(r=>r.test(t))]:[t=>rs.some(r=>r.test(t))];hi=new RegExp(ws.map(w=>B+rx(w)+E).join("|"),"giu")}
+ const out=[],porLib={};let tot=0;
+ for(let b=0;b<66;b++){if(a=="at"&&b>38||a=="nt"&&b<39||a=="lib"&&b!=S.b)continue;
+  d[b].forEach((ch,c)=>ch.forEach((t,i)=>{const tt=sn?t:plain(t);if(tests[0](tt)){tot++;porLib[b]=(porLib[b]||0)+1;if(out.length<500)out.push([b,c,i,plain(t)])}}))}
+ const mark=t=>{const s=esc(t);return hi?s.replace(new RegExp(hi.source.replace(/\[([^\]]+)\]/g,"[$1]"),"giu"),x=>`<mark>${x}</mark>`):s};
+ $("#qlib").innerHTML=tot?`<h3>Por libro</h3>`+Object.entries(porLib).map(([b,n])=>`<span class="chip">${LIB[b][1]} ${n}</span>`).join(""):"";
+ R.innerHTML=`<h3>${tot.toLocaleString("es-CO")} versículo${tot==1?"":"s"} ${sn?"con Strong "+esc(sn):"con «"+esc(q)+"»"}</h3><p class="muted">${VERL[v]}${tot>500?" · se muestran los primeros 500":""}</p>`+
+  (tot?out.map(([b,c,i,t])=>`<div class="res" data-r="${b}.${c}.${i}"><b>${esc(LIB[b][0])} ${c+1}:${i+1}</b>${mark(t)}</div>`).join(""):`<div class="empty">Sin resultados. Pruebe con «Alguna de las palabras» o menos palabras.</div>`);
+ R.querySelectorAll(".res").forEach(x=>x.onclick=()=>{const[b,c,i]=x.dataset.r.split(".").map(Number);if(S.ver!=v){S.ver=v}ir(b,c,i)})}
+/* estudios */
+let estAct=null;
+$("#nuevoE").onclick=()=>{if(!plan("los estudios"))return;const e={id:Date.now().toString(36),t:"Nuevo estudio",body:"",upd:Date.now()};S.est.unshift(e);estAct=e.id;save();rEstudios();setTimeout(()=>$("#et")&&$("#et").select(),50)};
+function insertarEnEstudio(k){if(!S.est.length){S.est.unshift({id:Date.now().toString(36),t:"Mi estudio",body:"",upd:Date.now()})}
+ const e=S.est.find(x=>x.id==estAct)||S.est[0];estAct=e.id;const p=parseKey(k);
+ e.body+=(e.body?"\n\n":"")+refTxt(k)+" ("+VER[S.ver]+")\n«"+vtext(S.ver,p.b,p.c,p.v)+"»";e.upd=Date.now();save();toast("Versículo agregado a «"+e.t+"» (Estudios)")}
+function rEstudios(){if(!S.premium){$("#listaE").innerHTML="";$("#editE").innerHTML=bloqueo("Mis estudios","Prepare bosquejos y sermones, inserte citas con solo escribirlas y descárguelos en PDF.");return}const L=$("#listaE");if(!estAct&&S.est[0])estAct=S.est[0].id;
+ L.innerHTML=S.est.length?S.est.map(e=>`<div class="item${e.id==estAct?" on":""}" data-id="${e.id}"><span><b>${esc(e.t)}</b><br><span class="muted">${new Date(e.upd).toLocaleDateString("es-CO")}</span></span><span>›</span></div>`).join(""):`<div class="empty">Aún no tiene estudios.</div>`;
+ L.querySelectorAll(".item").forEach(x=>x.onclick=()=>{estAct=x.dataset.id;rEstudios()});
+ const e=S.est.find(x=>x.id==estAct),Ed=$("#editE");
+ if(!e){Ed.innerHTML=`<div class="empty"><h3>Su mesa de estudio</h3>Cree un estudio o, desde el lector, toque un versículo y use «＋ A estudio».</div>`;return}
+ Ed.innerHTML=`<input id="et" value="${esc(e.t)}" style="width:100%;font:700 24px 'Barlow Condensed';color:#1E3A5F">
+  <div class="row" style="margin:10px 0"><form id="fins" class="row" style="flex:1"><input id="iref" placeholder="Insertar cita: Ro 5:1-5" style="flex:1"><button class="btn2">Insertar texto</button></form></div>
+  <textarea id="eb" style="min-height:360px" placeholder="Título, introducción, puntos, aplicación…">${esc(e.body)}</textarea>
+  <div class="row" style="margin-top:10px"><button class="btn" id="eg">Guardar</button><button class="btn2" id="ec">Copiar todo</button><button class="btn2" id="epdf">Descargar PDF</button><button id="ev">Vista con citas</button><button id="ed">Borrar estudio</button></div><div id="evista"></div>`;
+ const guarda=m=>{e.t=$("#et").value.trim()||"Sin título";e.body=$("#eb").value;e.upd=Date.now();save();rEstudios();if(m)toast(m)};
+ $("#eg").onclick=()=>guarda("Estudio guardado");
+ let tmo;$("#eb").oninput=$("#et").oninput=()=>{clearTimeout(tmo);tmo=setTimeout(()=>{e.t=$("#et").value.trim()||"Sin título";e.body=$("#eb").value;e.upd=Date.now();save()},800)};
+ $("#ec").onclick=()=>navigator.clipboard.writeText(e.t+"\n\n"+$("#eb").value+"\n\n— Hecho con e-Biblia · SkyNet Genesis").then(()=>toast("Estudio copiado: péguelo en Word o WhatsApp"),()=>toast("No se pudo copiar"));
+ $("#fins").onsubmit=async ev=>{ev.preventDefault();const q=$("#iref").value;const m=/^(.*?\d+)\s*[:.]\s*(\d+)(?:\s*-\s*(\d+))?\s*$/.exec(q);const r=parseRef(m?m[1]+":"+m[2]:q);if(!r){toast("Cita no reconocida");return}
+  await load(S.ver);const ch=D[S.ver][r.b][r.c];if(!ch){toast("Ese capítulo no existe");return}const a=r.v==null?0:r.v,z=m&&m[3]?Math.min(+m[3]-1,ch.length-1):(r.v==null?ch.length-1:a);
+  const txt=ch.slice(a,z+1).map((t,i)=>(z>a?(a+i+1)+" ":"")+plain(t)).join(" ");const lab=LIB[r.b][0]+" "+(r.c+1)+":"+(a+1)+(z>a?"-"+(z+1):"");
+  const tb=$("#eb"),p=tb.selectionStart||tb.value.length;tb.value=tb.value.slice(0,p)+(p?"\n":"")+lab+" ("+VER[S.ver]+")\n«"+txt+"»\n"+tb.value.slice(p);$("#iref").value="";guarda("Cita insertada")};
+ $("#epdf").onclick=()=>{guarda();pdfEstudio(e)};
+ $("#ev").onclick=()=>{const t=esc($("#eb").value).replace(/\n/g,"<br>");$("#evista").innerHTML=`<div class="card" style="margin-top:12px;font:17px/1.6 'Source Serif 4',serif"><h3>${esc($("#et").value)}</h3>${t}</div>`};
+ $("#ed").onclick=()=>modal(`<h3>¿Borrar «${esc(e.t)}»?</h3><p>Esta acción no se puede deshacer.</p><div class="row"><button class="btn" id="si">Sí, borrar</button><button id="no">Cancelar</button></div>`,()=>{$("#si").onclick=()=>{S.est=S.est.filter(x=>x.id!=e.id);estAct=null;save();cerrarM();rEstudios();toast("Estudio borrado")};$("#no").onclick=cerrarM})}
+function modal(h,f){$("#mbody").innerHTML=`<button class="mcerrar" aria-label="Cerrar" onclick="document.getElementById('modal').style.display='none'">✕</button>`+h;$("#modal").style.display="flex";f&&f()}
+const cerrarM=()=>$("#modal").style.display="none";
+/* biblioteca */
+let bibTab="notas";
+function rBib(){const V=$("#v-biblioteca");if(!S.premium){V.innerHTML=`<div class="card">${bloqueo("Mi biblioteca","Notas, marcadores, resaltados y temas en orden bíblico.")}</div>`;return}const allTags={};Object.entries(S.tags).forEach(([k,ts])=>ts.forEach(t=>(allTags[t]=allTags[t]||[]).push(k)));
+ const T={notas:["Notas",Object.keys(S.notes)],marc:["Marcadores",S.bm],res:["Resaltados",Object.keys(S.hl)],temas:["Temas",Object.keys(allTags)]};
+ const ord=a=>a.slice().sort((x,y)=>{const p=parseKey(x),q=parseKey(y);return p.b-q.b||p.c-q.c||p.v-q.v});
+ V.innerHTML=`<div class="card"><h2>Mi biblioteca</h2><p class="muted">Todo lo que ha marcado, resaltado y escrito, en orden bíblico. Se guarda en este equipo; haga una copia de respaldo de vez en cuando.</p>
+  <div class="seg" style="width:max-content;max-width:100%;overflow:auto">${Object.entries(T).map(([k,v])=>`<button data-b="${k}" class="${bibTab==k?"on":""}">${v[0]} (${v[1].length})</button>`).join("")}</div><div id="blist" style="margin-top:12px"></div>
+  <div class="row" style="margin-top:18px"><button class="btn2" id="resp">Copiar respaldo</button><button class="btn2" id="rest">Restaurar respaldo</button></div></div>`;
+ V.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{bibTab=b.dataset.b;rBib()});
+ const BL=$("#blist");
+ if(bibTab=="temas"){const ks=Object.keys(allTags).sort();BL.innerHTML=ks.length?ks.map(t=>`<h3 style="margin-top:12px">#${esc(t)}</h3>`+ord(allTags[t]).map(k=>fila(k,S.notes[k])).join("")).join(""):`<div class="empty">Agregue temas desde «Mi nota» de cualquier versículo.</div>`}
+ else{const ks=ord(T[bibTab][1]);BL.innerHTML=ks.length?ks.map(k=>fila(k,bibTab=="notas"?S.notes[k]:null)).join(""):`<div class="empty">Aún no hay ${T[bibTab][0].toLowerCase()}. Toque un versículo en el lector para empezar.</div>`}
+ BL.querySelectorAll(".res").forEach(x=>x.onclick=()=>{const p=parseKey(x.dataset.k);ir(p.b,p.c,p.v)});
+ $("#resp").onclick=()=>navigator.clipboard.writeText(JSON.stringify({app:"e-Biblia",fecha:new Date().toISOString(),datos:S})).then(()=>toast("Respaldo copiado: péguelo en un correo o documento y guárdelo"),()=>toast("No se pudo copiar"));
+ $("#rest").onclick=()=>modal(`<h3>Restaurar respaldo</h3><p class="muted">Pegue el texto del respaldo. Reemplaza lo que tiene ahora en este equipo.</p><textarea id="rtx"></textarea><div class="row" style="margin-top:10px"><button class="btn" id="rok">Restaurar</button><button id="rno">Cancelar</button></div>`,()=>{
+  $("#rno").onclick=cerrarM;$("#rok").onclick=()=>{try{const o=JSON.parse($("#rtx").value);if(!["e-Biblia","e-Biblia"].includes(o.app)||typeof o.datos!="object")throw 0;const d=o.datos;
+   S.notes=typeof d.notes=="object"?d.notes:{};S.hl=typeof d.hl=="object"?d.hl:{};S.bm=Array.isArray(d.bm)?d.bm.map(String):[];S.tags=typeof d.tags=="object"?d.tags:{};S.est=Array.isArray(d.est)?d.est:[];S.plan=d.plan||null;save();cerrarM();rBib();toast("Respaldo restaurado")}catch(e){toast("Ese texto no es un respaldo de e-Biblia")}}})}
+function fila(k,nota){const p=parseKey(k);return `<div class="res" data-k="${esc(k)}"><b>${esc(refTxt(k))}</b>${esc(vtext(S.ver,p.b,p.c,p.v))}${nota?`<div style="font:14px 'Public Sans';color:#1D4F86;margin-top:4px">✎ ${esc(nota)}</div>`:""}</div>`}
+/* planes */
+function capsPlan(id){const all=[];const add=(a,z)=>{for(let b=a;b<=z;b++)D.rv1909[b].forEach((x,c)=>all.push([b,c]))};
+ if(id=="anual")add(0,65);else if(id=="nt90")add(39,65);else if(id=="salprov"){add(18,19)}else add(39,42);
+ const n=PLANES[id].d,dias=[];for(let i=0;i<n;i++)dias.push(all.slice(Math.floor(i*all.length/n),Math.floor((i+1)*all.length/n)));return dias}
+const lblDia=ds=>{const g=[];ds.forEach(([b,c])=>{const l=g[g.length-1];if(l&&l.b==b&&l.z==c-1)l.z=c;else g.push({b,a:c,z:c})});return g.map(x=>LIB[x.b][0]+" "+(x.a+1)+(x.z>x.a?"–"+(x.z+1):"")).join("; ")};
+function hoyPlan(){if(!S.plan)return null;const d=Math.floor((Date.now()-S.plan.start)/864e5);return Math.min(Math.max(d,0),PLANES[S.plan.id].d-1)}
+function rPlanes(){const V=$("#v-planes");
+ if(!S.plan){V.innerHTML=`<div class="card"><h2>Planes de lectura</h2><p class="muted">Elija un plan. La app le muestra la lectura de cada día y lleva su avance.</p>`+Object.entries(PLANES).map(([k,p])=>`<div class="item" data-p="${k}"><span><b>${p.n}</b><br><span class="muted">${p.desc} · ${p.d} días</span></span><button class="btn">Empezar</button></div>`).join("")+`</div>`;
+  V.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>{if(!plan("los planes de lectura"))return;S.plan={id:x.dataset.p,start:new Date().setHours(0,0,0,0),done:{}};save();rPlanes();toast("Plan iniciado: hoy es el día 1")});return}
+ const P=PLANES[S.plan.id],dias=capsPlan(S.plan.id),h=hoyPlan(),hechos=Object.keys(S.plan.done).length,pct=Math.round(hechos*100/P.d);
+ V.innerHTML=`<div class="card"><h2>${P.n}</h2><p class="muted">Día ${h+1} de ${P.d} · ${hechos} días leídos · ${pct} %</p><div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="row" style="margin:12px 0"><button class="btn" id="leerHoy">Leer el día ${h+1}</button><button id="cambiar">Cambiar de plan</button></div>
+  <div id="dias">${dias.map((ds,i)=>`<div class="day" id="d${i}" style="${i==h?"background:#E8F0FB;border-radius:8px":""}"><input type="checkbox" data-d="${i}" ${S.plan.done[i]?"checked":""} aria-label="Día ${i+1} leído"><b style="width:64px">Día ${i+1}</b><a data-go="${ds[0][0]}.${ds[0][1]}">${esc(lblDia(ds))}</a></div>`).join("")}</div></div>`;
+ V.querySelectorAll("[data-d]").forEach(x=>x.onchange=()=>{if(x.checked)S.plan.done[x.dataset.d]=1;else delete S.plan.done[x.dataset.d];save();rPlanes()});
+ V.querySelectorAll("[data-go]").forEach(a=>a.onclick=()=>{const[b,c]=a.dataset.go.split(".").map(Number);ir(b,c)});
+ $("#leerHoy").onclick=()=>ir(dias[h][0][0],dias[h][0][1]);
+ $("#cambiar").onclick=()=>modal(`<h3>¿Cambiar de plan?</h3><p>Se pierde el avance de «${P.n}».</p><div class="row"><button class="btn" id="si">Sí, cambiar</button><button id="no">Cancelar</button></div>`,()=>{$("#si").onclick=()=>{S.plan=null;save();cerrarM();rPlanes()};$("#no").onclick=cerrarM});
+ setTimeout(()=>{const e=$("#d"+h);if(e)e.scrollIntoView({block:"center"})},50)}
+/* inicio */
+function rInicio(){const doy=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5),k=VDIA[doy%VDIA.length],p=parseKey(k);
+ let plan="";if(S.plan){const h=hoyPlan(),ds=capsPlan(S.plan.id)[h];plan=`<div class="card"><h3>Lectura de hoy · día ${h+1}</h3><p>${esc(lblDia(ds))}</p><button class="btn" id="ihoy">Leer ahora</button></div>`}
+ else plan=`<div class="card"><h3>Lea la Biblia completa</h3><p class="muted">Elija un plan de lectura y la app le lleva el avance día a día.</p><button class="btn" onclick="location.hash='planes'">Ver planes</button></div>`;
+ $("#v-inicio").innerHTML=`${EB?EB.banner():""}<div class="hero"><div><p style="margin:0;font-weight:700;color:#BFD3EE">Versículo del día</p><blockquote>«${esc(vtext("rv1909",p.b,p.c,p.v))}»</blockquote><p class="ref">${esc(refTxt(k))} · RV 1909</p></div>
+  <div><h2>Su mesa de estudio bíblico</h2><p>Cuatro versiones, hebreo y griego de Strong, 159.000 referencias cruzadas, notas, estudios y planes de lectura.</p><button class="btn" id="cont" style="background:#fff;color:#1E3A5F;border-color:#fff">Seguir leyendo: ${esc(LIB[S.b][0])} ${S.c+1}</button></div></div>
+  <div class="kpis"><div class="kpi"><b>${Object.keys(S.notes).length}</b>notas</div><div class="kpi"><b>${S.bm.length}</b>marcadores</div><div class="kpi"><b>${Object.keys(S.hl).length}</b>resaltados</div><div class="kpi"><b>${S.est.length}</b>estudios</div></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">${plan}
+  <div class="card"><h3>Devocional de hoy</h3><p class="muted">Torre Fuerte: unos 3 minutos para empezar el día con la Palabra.</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;border-radius:10px;padding:10px 16px" href="https://open.spotify.com/show/1z7RWM1SDcVgYBFdDr7oq3" target="_blank" rel="noopener">Escuchar en Spotify</a></div>
+  <div class="card"><h3>Comparta la Palabra</h3><p class="muted">Convierta el versículo del día en una imagen para WhatsApp.</p><button class="btn" id="iimg">Crear imagen</button></div>
+  <div class="card"><h3>Herramientas de estudio</h3><p class="muted">Atlas bíblico, 3.100 personajes con su genealogía, línea de tiempo, armonía de los Evangelios y 50 temas.</p><div class="row"><button class="btn" onclick="hv='atlas';location.hash='herr'">🗺 Atlas</button><button class="btn2" onclick="hv='tiempo';location.hash='herr'">⏳ Línea de tiempo</button><button class="btn2" onclick="hv='temas';location.hash='herr'">🏷 Temas</button></div></div>
+  <div class="card"><h3>Instale más Biblias y recursos</h3><p class="muted">Biblias, comentarios, diccionarios, mapas y libros en formato de e-Sword, desde internet o desde su computador.</p><div class="row"><button class="btn" onclick="verAyuda()">❓ Cómo instalarlos</button></div></div>
+  <div class="card"><h3>Busque como en una concordancia</h3><p class="muted">Palabras, frases o números Strong en toda la Biblia, con resultados por libro.</p><button class="btn" onclick="location.hash='buscar'">Buscar</button></div>
+  <div class="card"><h3>Prepare su estudio o sermón</h3><p class="muted">Escriba su bosquejo e inserte los textos con solo poner la cita.</p><button class="btn" onclick="location.hash='estudios'">Abrir estudios</button></div></div>`;
+ $("#cont").onclick=()=>ir(S.b,S.c);$("#iimg").onclick=()=>imagenVers(k);if($("#ihoy")){const ds=capsPlan(S.plan.id)[hoyPlan()];$("#ihoy").onclick=()=>ir(ds[0][0],ds[0][1])}}
+/* capacidades */
+let DL=null,TTS=null;
+if(window.claude&&claude.use){claude.use("downloads").then(x=>DL=x).catch(()=>{});claude.use("tts").then(x=>{TTS=x;if(x){x.onLine(({id})=>lee(id));x.onState(({state,reason})=>{if(state=="idle"&&reason&&reason!="completed")pararVoz()})}}).catch(()=>{})}
+/* plan estudio */
+const GRATIS=["Leer las 4 versiones y compararlas","Buscar en toda la Biblia","Escuchar los capítulos en voz alta, con velocidad y temporizador","Atlas bíblico y mapa de cada capítulo","Línea de tiempo, armonía de los Evangelios y 50 temas bíblicos","Versículo del día e imágenes para compartir","Devocional diario Torre Fuerte"];
+const PAGO=["Diccionario hebreo y griego (Strong) en español y concordancia","159.000 referencias cruzadas","Notas, temas, marcadores y resaltados","Mis estudios y sermones con descarga en PDF","Planes de lectura con su avance","Interlineal hebreo y griego palabra por palabra","Guía del pasaje en PDF","3.100 personajes con genealogía y linaje"];
+const planHTML=()=>`<div class="plan"><p class="muted" style="margin:0">Plan Estudio</p><div class="precio">$9.900</div><p style="margin:2px 0 10px"><b>cada 3 meses</b> por persona · todos los medios de pago</p><ul class="ok">${PAGO.map(x=>`<li>✓ ${x}</li>`).join("")}</ul><p class="muted">Gratis para siempre: ${GRATIS.join(" · ")}.</p></div>`;
+function plan(que){if(S.premium)return true;if(EB){EB.necesita(que);return false}modal(`<h3>Función del Plan Estudio</h3><p>Para usar ${esc(que)} active el Plan Estudio.</p>${planHTML()}<p class="muted" style="margin-top:12px">En la app publicada se paga con Bold (tarjeta, PSE o Nequi) y se activa sola cuando Bold confirma el pago. En esta versión de prueba puede activar la demostración.</p><div class="row"><button class="btn" id="act">Probar el Plan Estudio</button><button id="no">Ahora no</button></div>`,()=>{$("#act").onclick=()=>{S.premium=true;save();cerrarM();vista();toast("Plan Estudio activo (demostración)")};$("#no").onclick=cerrarM});return false}
+const bloqueo=(t,d)=>`<div class="empty"><h3>🔒 ${t}</h3><p>${d}</p></div>${planHTML()}<div class="row" style="margin-top:12px;justify-content:center"><button class="btn" onclick="this.dispatchEvent(new CustomEvent('act',{bubbles:true}))">Probar el Plan Estudio</button></div>`;
+document.addEventListener("act",()=>{if(EB)return EB.necesita();S.premium=true;save();vista();toast("Plan Estudio activo (demostración)")});
+/* voz alta */
+let leyendo=false;
+function lee(id){document.querySelectorAll("#texto .v.lee").forEach(x=>x.classList.remove("lee"));if(id==null)return;const e=document.querySelector(`#texto .v[data-k="${key(S.b,S.c,+String(id).slice(1))}"]`);if(e){e.classList.add("lee");e.scrollIntoView({block:"center",behavior:"smooth"})}}
+let finTimer=0;
+$("#selVel").value=String(S.vel||1);$("#selTim").value=String(S.timer||0);
+$("#selVel").onchange=e=>{S.vel=+e.target.value;save();if(TTS&&leyendo&&TTS.setRate)try{TTS.setRate(S.vel)}catch(x){}};
+$("#selTim").onchange=e=>{S.timer=+e.target.value;save();if(leyendo)finTimer=S.timer?Date.now()+S.timer*60000:0};
+function pararVoz(){leyendo=false;if(TTS)TTS.stop();if(window.speechSynthesis)speechSynthesis.cancel();lee(null);$("#bvoz").textContent="🔊 Escuchar"}
+async function siguienteCap(){if(!leyendo)return;if(!finTimer||Date.now()>finTimer){pararVoz();if(finTimer)toast("Temporizador: lectura terminada");return}
+ let b=S.b,c=S.c+1;if(c>=D.rv1909[b].length){b++;c=0}if(b>65){pararVoz();return}S.b=b;S.c=c;save();await rLeer();leerCap()}
+function leerCap(){const es=!["kjv","bsb"].includes(S.ver),vs=D[S.ver][S.b][S.c].map(plain),r=S.vel||1;
+ const intro=LIB[S.b][0]+", capítulo "+(S.c+1)+".";
+ if(TTS){TTS.speak([{text:intro,language:es?"es":"en",rate:r},...vs.map((t,i)=>({text:t,id:"v"+i,language:es?"es":"en",rate:r}))]).then(()=>siguienteCap()).catch(()=>{if(leyendo)pararVoz()});return}
+ if(!window.speechSynthesis){toast("Este navegador no puede leer en voz alta");pararVoz();return}
+ speechSynthesis.cancel();const lang=es?"es-ES":"en-US",voz=speechSynthesis.getVoices().find(v=>v.lang.startsWith(es?"es":"en"));
+ [intro,...vs].forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang=lang;if(voz)u.voice=voz;u.rate=.95*r;u.onstart=()=>lee(i?"v"+(i-1):null);if(i==vs.length)u.onend=()=>siguienteCap();speechSynthesis.speak(u)})}
+$("#bvoz").onclick=()=>{if(leyendo){pararVoz();return}leyendo=true;$("#bvoz").textContent="⏹ Detener";finTimer=S.timer?Date.now()+S.timer*60000:0;leerCap()};
+/* imagen para compartir */
+function imagenVers(k){const p=parseKey(k),txt=vtext(S.ver,p.b,p.c,p.v),R=refTxt(k)+" · "+VER[S.ver];
+ const c=document.createElement("canvas");c.width=c.height=1080;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,1080,1080);g.addColorStop(0,"#1E3A5F");g.addColorStop(1,"#2563A8");x.fillStyle=g;x.fillRect(0,0,1080,1080);
+ x.fillStyle="rgba(255,255,255,.07)";x.beginPath();x.arc(930,170,260,0,7);x.fill();x.beginPath();x.arc(120,980,200,0,7);x.fill();
+ x.fillStyle="#BFD3EE";x.font="600 120px Georgia,serif";x.fillText("“",80,210);
+ let fs=58,lines;const wrap=f=>{x.font=`${f}px "Source Serif 4",Georgia,serif`;const w=txt.split(" "),L=[];let l="";w.forEach(t=>{const n=l?l+" "+t:t;if(x.measureText(n).width>880){L.push(l);l=t}else l=n});if(l)L.push(l);return L};
+ do{lines=wrap(fs);fs-=2}while(lines.length*fs*1.35>600&&fs>28);fs+=2;
+ const y0=540-lines.length*fs*1.35/2+fs/2;x.fillStyle="#fff";lines.forEach((l,i)=>{x.font=`${fs}px "Source Serif 4",Georgia,serif`;x.fillText(l,100,y0+i*fs*1.35)});
+ x.font='700 40px "Public Sans",Arial,sans-serif';x.fillStyle="#BFD3EE";x.fillText(R,100,y0+lines.length*fs*1.35+40);
+ x.fillStyle="rgba(255,255,255,.9)";x.font='600 30px "Public Sans",Arial,sans-serif';x.fillText("e-Biblia · skynetgenesis.com/e-biblia",190,1000);
+ const im=new Image();im.onload=()=>{x.drawImage(im,100,950,70,70);mostrar()};im.onerror=mostrar;
+ im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">'+document.getElementById("logo").innerHTML+'</svg>');
+ function mostrar(){c.toBlob(bl=>{const u=URL.createObjectURL(bl);modal(`<h3>Imagen para compartir</h3><img id="imgv" src="${u}" alt="Versículo ${esc(R)}"><p class="muted">En el celular, mantenga el dedo sobre la imagen para guardarla o compartirla.</p><div class="row"><button class="btn" id="idl">Descargar imagen</button><button class="btn2" id="icp">Copiar imagen</button><button id="no">Cerrar</button></div>`,()=>{
+  $("#no").onclick=cerrarM;$("#idl").onclick=async()=>{if(!DL){toast("Mantenga el dedo (o clic derecho) sobre la imagen para guardarla");return}try{await DL.save({filename:"versiculo-"+refTxt(k).replace(/[^\w]+/g,"-")+".png",data:bl});toast("Imagen descargada")}catch(e){toast("No se descargó la imagen")}};
+  $("#icp").onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({"image/png":bl})]);toast("Imagen copiada: péguela en WhatsApp")}catch(e){toast("No se pudo copiar; use Descargar")}}})},"image/png")}}
+/* PDF del estudio */
+async function pdfEstudio(e){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toast("No se pudo preparar el PDF; revise su conexión");return}
+ const d=new J({unit:"mm",format:"letter"}),W=216,M=20;let y=24;
+ d.setFillColor(30,58,95);d.rect(0,0,W,14,"F");d.setTextColor(255);d.setFontSize(11);d.text("e-Biblia · Estudio bíblico",M,9);
+ d.setTextColor(30,58,95);d.setFont("helvetica","bold");d.setFontSize(20);d.splitTextToSize(e.t,W-2*M).forEach(l=>{d.text(l,M,y);y+=9});y+=2;
+ d.setFont("helvetica","normal");d.setTextColor(31,41,55);d.setFontSize(12);
+ (e.body||"").split("\n").forEach(par=>{const ls=par?d.splitTextToSize(par,W-2*M):[""];ls.forEach(l=>{if(y>255){pie();d.addPage();y=24}d.text(l,M,y);y+=6})});pie();
+ function pie(){d.setFontSize(9);d.setTextColor(93,107,120);d.text("Hecho con e-Biblia de SkyNet Genesis · contacto@skynetgenesis.com · WhatsApp 304 437 5758",M,270);d.setFontSize(12);d.setTextColor(31,41,55)}
+ const bl=d.output("blob");if(!DL){toast("La descarga se activa en la app publicada");return}
+ try{await DL.save({filename:(e.t||"estudio").replace(/[^\wáéíóúñ]+/gi,"-")+".pdf",data:bl});toast("PDF descargado")}catch(x){toast("No se descargó el PDF")}}
+/* vista e-Sword */
+let tC="vers",tE="nota";
+const esw=()=>S.esw!==false&&innerWidth>=1100;
+const lockMini=t=>`<div class="empty"><b>🔒 ${t}</b><br>Incluido en el Plan Estudio ($9.900 cada 3 meses).<br><br><button class="btn" onclick="this.dispatchEvent(new CustomEvent('act',{bubbles:true}))">Probar el Plan Estudio</button></div>`;
+function aplicarESW(){const on=esw();$("#leer").classList.toggle("esw",on);const b=$("#besw");b.style.display=innerWidth>=1100?"":"none";b.textContent=on?"▭ Vista sencilla":"▦ Vista e-Sword"}
+function rLib(){const E=$("#eLib");if(!esw())return;const n=D.rv1909[S.b].length;
+ E.innerHTML=`<div class="lh">Libros</div>`+LIB.map((l,i)=>(i==0?`<div class="esep">Antiguo Testamento</div>`:i==39?`<div class="esep">Nuevo Testamento</div>`:"")+`<button class="eb${i==S.b?" on":""}" data-b="${i}">${esc(l[0])}</button>`+(i==S.b?`<div class="ecaps">${Array.from({length:n},(_,c)=>`<button data-c="${c}" class="${c==S.c?"on":""}">${c+1}</button>`).join("")}</div>`:"")).join("");
+ E.querySelectorAll("[data-b]").forEach(x=>x.onclick=()=>ir(+x.dataset.b,0));E.querySelectorAll("[data-c]").forEach(x=>x.onclick=()=>ir(S.b,+x.dataset.c));
+ const o=E.querySelector(".eb.on");if(o&&(o.offsetTop<E.scrollTop||o.offsetTop>E.scrollTop+E.clientHeight-120))E.scrollTop=o.offsetTop-60}
+async function rESW(){if(["vers","lug","per"].includes(ptab))tC=ptab;
+ document.querySelectorAll("#eCom [data-e]").forEach(b=>b.classList.toggle("on",b.dataset.e==tC));document.querySelectorAll("#eEdi [data-n]").forEach(b=>b.classList.toggle("on",b.dataset.n==tE));
+ await Promise.all([rTab($("#eC"),tC),rTab($("#eD"),"dicc"),tE=="diario"?rDiario($("#eN")):rTab($("#eN"),"nota")])}
+function rDiario(P){if(!S.premium){P.innerHTML=lockMini("Diario espiritual");return}S.diario=S.diario||{};const f=P.dataset.f||new Date().toISOString().slice(0,10);
+ P.innerHTML=`<div class="row"><input type="date" id="dfe" value="${f}"><button class="btn" id="dgu">Guardar</button></div><textarea id="dtx" style="margin-top:8px;min-height:140px" placeholder="Lo que Dios le habló hoy, oraciones, agradecimientos…">${esc(S.diario[f]||"")}</textarea><p class="muted">${Object.keys(S.diario).length} días escritos. Se guarda en este equipo.</p>`;
+ $("#dfe").onchange=e=>{P.dataset.f=e.target.value;rDiario(P)};$("#dgu").onclick=()=>{const t=$("#dtx").value.trim();if(t)S.diario[f]=t;else delete S.diario[f];save();toast("Diario guardado")}}
+document.querySelectorAll("#eCom [data-e]").forEach(b=>b.onclick=()=>{if(b.dataset.e=="per"&&!S.premium){tC="per";rESW();return}tC=b.dataset.e;ptab=tC;rESW()});
+document.querySelectorAll("#eEdi [data-n]").forEach(b=>b.onclick=()=>{tE=b.dataset.n;rESW()});
+$("#besw").onclick=()=>{S.esw=!esw();save();aplicarESW();rLeer()};
+let eswAnt=null;window.addEventListener("resize",()=>{const e=esw();if(e!==eswAnt){eswAnt=e;aplicarESW();if(location.hash=="#leer")rLeer()}});
+/* interlineal (STEPBible) */
+const IN={};
+async function loadIN(b){if(!IN[b])IN[b]=await (await fetch("data/inter/"+b+".json")).json();return IN[b]}
+const palabras=(b,c,i)=>(IN[b]||{})[(c+1)+"."+(i+1)]||[];
+function ilHTML(b,c,i){const w=palabras(b,c,i);if(!w.length)return "";return `<div class="il${b<39?" he":""}">${w.map(x=>`<button class="iw" data-s="${esc(x[3])}" title="${esc(x[4])}"><span class="o">${esc(x[0])}</span><span class="t">${esc(x[1])}</span><span class="g">${esc(x[2])}</span><span class="n">${esc(x[3])}</span></button>`).join("")}</div>`}
+$("#bmapa").onclick=()=>{ptab="lug";rPanel(true)};$("#bper").onclick=()=>{if(!plan("los personajes y genealogías"))return;ptab="per";rPanel(true)};
+$("#binter").onclick=async()=>{if(!S.inter&&!plan("el interlineal hebreo y griego"))return;S.inter=!S.inter;save();rLeer()};
+/* mapas (OpenBible.info) */
+let MAPA=null,PER=null;
+async function loadMapa(){if(!MAPA)MAPA=await (await fetch("data/mapa.json")).json();return MAPA}
+async function loadPer(){if(!PER)PER=await (await fetch("data/personas.json")).json();return PER}
+const ESL={"Jerusalem":"Jerusalén","Bethlehem":"Belén","Egypt":"Egipto","Jordan River":"río Jordán","Jordan":"Jordán","Nazareth":"Nazaret","Galilee":"Galilea","Sea of Galilee":"mar de Galilea","Salt Sea":"mar Salado (Muerto)","Dead Sea":"mar Muerto","Babylon":"Babilonia","Damascus":"Damasco","Jericho":"Jericó","Shechem":"Siquem","Nineveh":"Nínive","Rome":"Roma","Antioch":"Antioquía","Ephesus":"Éfeso","Corinth":"Corinto","Athens":"Atenas","Philippi":"Filipos","Thessalonica":"Tesalónica","Red Sea":"mar Rojo","Mount Sinai":"monte Sinaí","Zion":"Sion","Judea":"Judea","Judah":"Judá","Mount of Olives":"monte de los Olivos","Euphrates River":"río Éufrates","Tigris River":"río Tigris","Nile River":"río Nilo","Joppa":"Jope","Caesarea":"Cesarea","Tyre":"Tiro","Gethsemane":"Getsemaní","Bethany":"Betania","Cana":"Caná","Haran":"Harán","Assyria":"Asiria","Crete":"Creta","Cyprus":"Chipre","Lebanon":"Líbano","Golgotha":"Gólgota","Mediterranean Sea":"mar Mediterráneo","Great Sea":"mar Grande","Capernaum":"Capernaum","Samaria":"Samaria","Bethel":"Bet-el","Gaza":"Gaza","Mount Carmel":"monte Carmelo","Mount Hermon":"monte Hermón","Mount Zion":"monte Sion","Persia":"Persia","Media":"Media","Ur":"Ur","Hebron":"Hebrón","Sidon":"Sidón","Moab":"Moab","Edom":"Edom","Canaan":"Canaán","Gilead":"Galaad","Beersheba":"Beerseba","Shiloh":"Silo","Gibeah":"Gabaa","Mizpah":"Mizpa","Bashan":"Basán","Arabia":"Arabia","Macedonia":"Macedonia","Achaia":"Acaya","Asia":"Asia","Galatia":"Galacia","Syria":"Siria","Tarsus":"Tarso","Troas":"Troas","Malta":"Malta","Iconium":"Iconio","Lystra":"Listra","Derbe":"Derbe","Berea":"Berea","Patmos":"Patmos","Smyrna":"Esmirna","Pergamum":"Pérgamo","Thyatira":"Tiatira","Sardis":"Sardis","Philadelphia":"Filadelfia","Laodicea":"Laodicea","Colossae":"Colosas","Emmaus":"Emaús","Sychar":"Sicar","Bethsaida":"Betsaida","Chorazin":"Corazín","Nain":"Naín","Decapolis":"Decápolis","Jezreel":"Jezreel","Megiddo":"Meguido","Ai":"Hai","Gibeon":"Gabaón","Ramah":"Ramá","Goshen":"Gosén","Sodom":"Sodoma","Gomorrah":"Gomorra","Susa":"Susa","Ashdod":"Asdod","Ashkelon":"Ascalón","Gath":"Gat","Ekron":"Ecrón","Cyrene":"Cirene","Pamphylia":"Panfilia","Perga":"Perge","Salamis":"Salamina","Paphos":"Pafos","Pisidia":"Pisidia","Seleucia":"Seleucia","Cilicia":"Cilicia","Cappadocia":"Capadocia","Pontus":"Ponto","Bithynia":"Bitinia","Mysia":"Misia","Phrygia":"Frigia","Lycaonia":"Licaonia","Illyricum":"Ilírico","Spain":"España","Italy":"Italia","Puteoli":"Puteoli","Lebanon":"Líbano","Nazareth":"Nazaret","Midian":"Madián","Pi-hahiroth":"Pi-hahirot","Baal-zephon":"Baal-zefón","Elam":"Elam","Ethiopia":"Etiopía","Cush":"Cus","Kidron Valley":"torrente de Cedrón","Brook Kidron":"torrente de Cedrón"};
+const esL=n=>{n=n.replace(/ \d+$/,"");return ESL[n]||n.replace(/ River$/," (río)").replace(/^Mount /,"monte ")};
+const TIP={settlement:"población",region:"región",river:"río",mountain:"monte",water:"mar o lago",island:"isla",people:"pueblo",road:"camino",spring:"fuente",valley:"valle",hill:"colina",field:"campo",wadi:"arroyo",mountain_range:"cordillera",garden:"huerto",tower:"torre",gate:"puerta",well:"pozo",building:"edificio",campsite:"campamento"};
+let lugSel=null;
+async function rLug(P){P.innerHTML=`<div class="empty">Cargando el mapa…</div>`;const M=await loadMapa(),k=S.b+"."+(S.c+1),ix=M.idx[k]||{};
+ const ids=Object.keys(ix).map(Number).sort((a,b)=>M.pl[b][4]-M.pl[a][4]);
+ if(!ids.length){P.innerHTML=`<h3>Lugares de ${esc(LIB[S.b][0])} ${S.c+1}</h3><div class="empty">Este capítulo no menciona lugares que se puedan ubicar en el mapa.</div>`;return}
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ids.forEach(i=>{const p=M.pl[i];x0=Math.min(x0,p[2]);x1=Math.max(x1,p[2]);y0=Math.min(y0,p[3]);y1=Math.max(y1,p[3])});
+ let w=Math.max(x1-x0,60),h=Math.max(y1-y0,45);const cx=(x0+x1)/2,cy=(y0+y1)/2;w*=1.5;h*=1.5;if(w/h>1.4)h=w/1.4;else w=h*1.4;const vb=[cx-w/2,cy-h/2,w,h].map(v=>v.toFixed(1)).join(" ");
+ const z=w/300;
+ P.innerHTML=`<h3>Lugares de ${esc(LIB[S.b][0])} ${S.c+1} <span class="muted">(${ids.length})</span></h3>
+  <svg class="mapa" viewBox="${vb}" role="img" aria-label="Mapa de los lugares del capítulo"><path class="land" d="${M.land}" style="stroke-width:${.6*z}"/><path class="lake" d="${M.lakes}" style="stroke-width:${.4*z}"/><path class="riv" d="${M.rivers}" style="stroke-width:${.8*z}"/>
+  ${ids.map(i=>{const p=M.pl[i];return `<circle data-p="${i}" cx="${p[2]}" cy="${p[3]}" r="${4*z}" style="stroke-width:${1.2*z}" class="${lugSel==i?"on":""}"><title>${esc(esL(p[0]))}</title></circle>`}).join("")}
+  ${(()=>{const pu=[];return ids.filter(i=>{const p=M.pl[i];if(pu.length>=14||pu.some(q=>Math.abs(q[0]-p[2])<45*z&&Math.abs(q[1]-p[3])<12*z))return false;pu.push([p[2],p[3]]);return true})})().map(i=>{const p=M.pl[i];return `<text x="${p[2]+5*z}" y="${p[3]+3.5*z}" style="font-size:${11*z}px;stroke-width:${3*z}px">${esc(esL(p[0]))}</text>`}).join("")}</svg>
+  <p class="muted" style="margin:6px 0 4px">Toque un lugar para ir al versículo.</p>
+  ${ids.map(i=>{const p=M.pl[i];return `<button class="lugar" data-p="${i}"><b>${esc(esL(p[0]))}</b> <span class="muted">· ${esc(TIP[p[1]]||p[1]||"lugar")} · v. ${ix[i].join(", ")}</span></button>`}).join("")}
+  <p class="muted" style="margin-top:8px">Ubicaciones: OpenBible.info (CC BY 4.0). Las ubicaciones antiguas pueden ser aproximadas. Mapa base: Natural Earth.</p>`;
+ P.querySelectorAll("[data-p]").forEach(e=>e.onclick=()=>{const i=+e.dataset.p;lugSel=i;const v=ix[i][0]-1;sel=key(S.b,S.c,v);marcarSel();const el=document.querySelector(`#texto .v[data-k="${sel}"]`);if(el)el.scrollIntoView({block:"center",behavior:"smooth"});rLug(P)})}
+/* personajes y genealogías (STEPBible TIPNR) */
+const ESN={"Aaron":"Aarón","Moses":"Moisés","Jesus":"Jesús","Peter":"Pedro","Simon":"Simón","Paul":"Pablo","John":"Juan","James":"Jacobo (Santiago)","Joseph":"José","Mary":"María","Solomon":"Salomón","Elijah":"Elías","Elisha":"Eliseo","Isaiah":"Isaías","Jeremiah":"Jeremías","Ezekiel":"Ezequiel","Noah":"Noé","Adam":"Adán","Eve":"Eva","Cain":"Caín","Sarah":"Sara","Sarai":"Sarai","Rebekah":"Rebeca","Rachel":"Raquel","Leah":"Lea","Judah":"Judá","Benjamin":"Benjamín","Levi":"Leví","Joshua":"Josué","Ruth":"Rut","Boaz":"Booz","Esther":"Ester","Jonah":"Jonás","Matthew":"Mateo","Mark":"Marcos","Luke":"Lucas","Andrew":"Andrés","Philip":"Felipe","Thomas":"Tomás","Timothy":"Timoteo","Barnabas":"Bernabé","Stephen":"Esteban","Herod":"Herodes","Pilate":"Pilato","Pharaoh":"Faraón","Miriam":"María","Jochebed":"Jocabed","Ishmael":"Ismael","Esau":"Esaú","Nathan":"Natán","Absalom":"Absalón","Bathsheba":"Betsabé","Elizabeth":"Elisabet","Zechariah":"Zacarías","Hezekiah":"Ezequías","Josiah":"Josías","Nebuchadnezzar":"Nabucodonosor","Cyrus":"Ciro","Ezra":"Esdras","Nehemiah":"Nehemías","Gideon":"Gedeón","Samson":"Sansón","Deborah":"Débora","Hannah":"Ana","Eli":"Elí","Jonathan":"Jonatán","Lazarus":"Lázaro","Martha":"Marta","Nicodemus":"Nicodemo","Titus":"Tito","Apollos":"Apolos","Priscilla":"Priscila","Mordecai":"Mardoqueo","Haman":"Amán","Ahab":"Acab","Rehoboam":"Roboam","Methuselah":"Matusalén","Enoch":"Enoc","Seth":"Set","Shem":"Sem","Ham":"Cam","Japheth":"Jafet","Dinah":"Dina","Reuben":"Rubén","Simeon":"Simeón","Naphtali":"Neftalí","Asher":"Aser","Issachar":"Isacar","Zebulun":"Zabulón","Ephraim":"Efraín","Manasseh":"Manasés","Uriah":"Urías","Jesse":"Isaí","Elkanah":"Elcana","Abram":"Abram","Abraham":"Abraham","Terah":"Taré","Nahor":"Nacor","Laban":"Labán","Bilhah":"Bilha","Zilpah":"Zilpa","Hagar":"Agar","Keturah":"Cetura","Ishbosheth":"Is-boset","Michal":"Mical","Abigail":"Abigail","Joab":"Joab","Amnon":"Amnón","Adonijah":"Adonías","Elisheba":"Elisabet","Ithamar":"Itamar","Phinehas":"Finees","Korah":"Coré","Balaam":"Balaam","Balak":"Balac","Rahab":"Rahab","Naomi":"Noemí","Orpah":"Orfa","Jacob":"Jacob","Isaac":"Isaac","Samuel":"Samuel","Saul":"Saúl","David":"David","Daniel":"Daniel","Job":"Job","Abel":"Abel","Lot":"Lot","Caleb":"Caleb","Gad":"Gad","Dan":"Dan","Tamar":"Tamar","Judas":"Judas","Silas":"Silas","Aquila":"Aquila","Jezebel":"Jezabel","Jeroboam":"Jeroboam","Obed":"Obed","Herodias":"Herodías","Salome":"Salomé","Zacchaeus":"Zaqueo","Bartholomew":"Bartolomé","Matthias":"Matías","Cornelius":"Cornelio","Ananias":"Ananías","Sapphira":"Safira","Lydia":"Lidia","Onesimus":"Onésimo","Philemon":"Filemón","Caiaphas":"Caifás","Annas":"Anás","Barabbas":"Barrabás","Gabriel":"Gabriel","Michael":"Miguel","Satan":"Satanás","Joel":"Joel","Amos":"Amós","Hosea":"Oseas","Micah":"Miqueas","Habakkuk":"Habacuc","Zephaniah":"Sofonías","Haggai":"Hageo","Malachi":"Malaquías","Obadiah":"Abdías","Nahum":"Nahúm","Ezekias":"Ezequías","Haran":"Harán","Zimran":"Zimram","Jokshan":"Jocsán","Midian":"Madián","Ishbak":"Isbac","Shuah":"Súa","Terah":"Taré","Kohath":"Coat","Gershon":"Gersón","Merari":"Merari","Zeruiah":"Sarvia","Abishai":"Abisai","Asahel":"Asael","Jehoshaphat":"Josafat","Jehoiakim":"Joacim","Jehoiachin":"Joaquín","Zedekiah":"Sedequías","Uzziah":"Uzías","Jotham":"Jotam","Ahaz":"Acaz","Ahaziah":"Ocozías","Asa":"Asa","Abijah":"Abías","Joash":"Joás","Amaziah":"Amasías","Jehu":"Jehú","Zadok":"Sadoc","Abiathar":"Abiatar","Abner":"Abner","Zerubbabel":"Zorobabel","Ahasuerus":"Asuero","Artaxerxes":"Artajerjes","Darius":"Darío","Hilkiah":"Hilcías","Shaphan":"Safán","Benaiah":"Benaía","Perez":"Fares","Zerah":"Zera","Nahshon":"Naasón","Amminadab":"Aminadab","Nun":"Nun","Jephunneh":"Jefone","Machir":"Maquir","Zebedee":"Zebedeo","Alphaeus":"Alfeo","Mary_Magdalene":"María Magdalena","Uzziel":"Uziel","Bezalel":"Bezaleel","Hur":"Hur","Jeduthun":"Jedutún","Asaph":"Asaf","Kish":"Cis","Javan":"Javán","Heth":"Het","Amorites":"amorreos","Jebusites":"jebuseos","Hivites":"heveos","Perizzites":"ferezeos","Hebrews":"hebreos","Girgashite":"gergeseo","Kenite":"ceneos","Sihon":"Sehón","Og":"Og","Nebat":"Nabat","Beor":"Beor","Hazael":"Hazael","Hiram":"Hiram","Hophra":"Hofra","Ahikam":"Ahicam","Anak":"Anac","Kedar":"Cedar","Amon":"Amón","Amoz":"Amoz","Claudius":"Claudio","Jehoram":"Joram","Jehoiada":"Joiada","Abihu":"Abiú","Nadab":"Nadab","Ithamar":"Itamar","Israel":"Israel (Jacob)"};
+const esN=n=>ESN[n]||n;
+const tribu=t=>t.replace(/^Tribe of /,"Tribu de ").replace(/^Family of /,"Familia de ");
+let perSel=null;
+async function rPer(P){P.innerHTML=`<div class="empty">Cargando personajes…</div>`;const D2=await loadPer(),ids=D2.idx[S.b+"."+(S.c+1)]||[];
+ const ln=a=>a.length?a.map(n=>`<button class="lnk" data-n="${esc(n)}">${esc(esN(n))}</button>`).join(", "):"—";
+ const ficha=i=>{const p=D2.p[i];return `<div class="per"><b style="font-size:17px">${esc(esN(p[0]))}</b>${p[0]!=esN(p[0])?` <span class="muted">(${esc(p[0])})</span>`:""}<p class="muted" style="margin:4px 0" lang="en">${esc(p[1])}</p>
+  <p style="margin:2px 0"><b>Padres:</b> ${ln(p[2])}</p><p style="margin:2px 0"><b>Hermanos:</b> ${ln(p[3])}</p><p style="margin:2px 0"><b>Cónyuge:</b> ${ln(p[4])}</p><p style="margin:2px 0"><b>Hijos:</b> ${ln(p[5])}</p>${p[6]?`<p style="margin:2px 0"><b>Grupo:</b> ${esc(tribu(p[6]))}</p>`:""}<p class="muted" style="margin:4px 0 0">Aparece en ${p[7]} capítulos.</p></div>`};
+ P.innerHTML=`<h3>Personas de ${esc(LIB[S.b][0])} ${S.c+1} <span class="muted">(${ids.length})</span></h3>
+  ${perSel!=null?ficha(perSel)+`<button class="btn2" id="pvolver">‹ Volver a la lista</button>`:ids.length?ids.map(i=>`<button class="lugar" data-i="${i}"><b>${esc(esN(D2.p[i][0]))}</b> <span class="muted" lang="en">· ${esc(D2.p[i][1])}</span></button>`).join(""):`<div class="empty">Este capítulo no menciona personas con registro.</div>`}
+  <p class="muted" style="margin-top:8px">Datos: STEPBible.org / Tyndale House (CC BY 4.0). Las descripciones vienen en inglés.</p>`;
+ P.querySelectorAll("[data-i]").forEach(e=>e.onclick=()=>{perSel=+e.dataset.i;rPer(P)});
+ if($("#pvolver"))$("#pvolver").onclick=()=>{perSel=null;rPer(P)};
+ P.querySelectorAll("[data-n]").forEach(e=>e.onclick=()=>{const n=e.dataset.n;let j=ids.find(i=>D2.p[i][0]==n);if(j==null)j=D2.p.reduce((m,p,i)=>p[0]==n&&(m<0||p[7]>D2.p[m][7])?i:m,-1);if(j>=0){perSel=j;rPer(P)}else toast("Sin ficha para "+esN(n))})}
+/* guía del pasaje */
+async function guia(k){if(!plan("la guía del pasaje"))return;const {b,c,v}=parseKey(k),R=refTxt(k);
+ await Promise.all([...Object.keys(VER).map(load),loadX(),loadIN(b),loadMapa(),loadPer(),loadS()]);
+ const xs=(XR[k]||[]).slice(0,15),w=palabras(b,c,v),ix=MAPA.idx[b+"."+(c+1)]||{},lug=Object.keys(ix).filter(i=>ix[i].includes(v+1)).map(i=>esL(MAPA.pl[i][0]));
+ const ps=(PER.idx[b+"."+(c+1)]||[]).slice(0,12).map(i=>esN(PER.p[i][0])),cs=comentariosDe(b,c,v);
+ const G={t:"Guía del pasaje: "+R,sec:[["Texto",Object.keys(VER).map(x=>VERL[x]+": "+vtext(x,b,c,v))],
+  ["En el original ("+(b<39?"hebreo":"griego")+")",w.map(x=>`${x[0]} (${x[1]}) — ${x[2]} · ${x[3]}`)],
+  ["Palabras clave (Strong)",[...new Set(w.map(x=>x[3]))].filter(s=>STR[s]&&!/^(H|G)(9\d\d\d|3588|2532|1161)$/.test(s)).slice(0,8).map(s=>{const e=STR[s];return `${s} ${e.l||""}: ${e.es||e.d||""}`})],
+  ["Referencias cruzadas",xs.map(x=>{const p=parseKey(x.split("-")[0]);return refTxt(x)+" — "+vtext(S.ver,p.b,p.c,p.v)})],
+  ["Lugares del capítulo",lug.length?lug:Object.keys(ix).slice(0,10).map(i=>esL(MAPA.pl[i][0]))],["Personas del capítulo",ps],
+  ["Comentarios",cs.map(x=>x[0]+": "+x[1].slice(0,600))],["Mi nota",S.notes[k]?[S.notes[k]]:[]]].filter(x=>x[1].length)};
+ modal(`<h3>${esc(G.t)}</h3><div style="max-height:60vh;overflow:auto">${G.sec.map(x=>`<h3 style="margin:12px 0 4px">${esc(x[0])}</h3>${x[1].map(t=>`<p style="margin:3px 0">${esc(t)}</p>`).join("")}`).join("")}</div><div class="row" style="margin-top:12px"><button class="btn" id="gpdf">Descargar PDF</button><button id="no">Cerrar</button></div><p class="muted">El PDF usa letras latinas; el hebreo y el griego van en transliteración.</p>`,()=>{$("#no").onclick=cerrarM;$("#gpdf").onclick=()=>pdfEstudio({t:G.t,body:G.sec.map(x=>x[0].toUpperCase()+"\n"+x[1].map(t=>x[0].startsWith("En el original")?t.replace(/^\S+ /,""):t).join("\n")).join("\n\n")})})}
+/* herramientas de estudio */
+let REC=null,hv="atlas",atl={vb:null,sel:null,q:"",lib:-1},PREF=null,PCH=null,perQ="",perV=null,temaV=null;
+async function loadRec(){if(!REC)REC=await (await fetch("data/recursos.json")).json();return REC}
+const KX=Math.cos(33*Math.PI/180),SX=1000/(42*KX),PJ=(lon,lat)=>[(lon-10)*KX*SX,(44-lat)*SX];
+const REG=[["Todo",10,52,22,44],["Tierra Santa",34.1,36.7,29.4,33.6],["Egipto y Sinaí",29,36.2,26.8,32.4],["Mesopotamia y Persia",35,52,28,39.5],["Viajes de Pablo",12,37.5,30,42]];
+function vbReg(r){const a=PJ(r[1],r[4]),b=PJ(r[2],r[3]);return [a[0],a[1],b[0]-a[0],b[1]-a[1]]}
+const refBtn=(k,txt)=>`<button class="lnk" data-ref="${k}">${esc(txt||refTxt(k.split(/[-~]/)[0]))}</button>`;
+function refCita(k){const [a,b]=k.split("-"),p=parseKey(a.split("~")[0]);let t=LIB[p.b][0]+" "+(p.c+1)+":"+(p.v+1);if(k.includes("~")){const q=k.split("~")[1].split(".");t+="–"+q[0]+":"+q[1]}else if(b)t+="–"+b;return t}
+function enlazarRefs(R){R.querySelectorAll("[data-ref]").forEach(e=>e.onclick=()=>{const p=parseKey(e.dataset.ref.split(/[-~]/)[0]);ir(p.b,p.c,p.v)})}
+async function rHerr(){const V=$("#v-herr");const T=[["atlas","🗺 Atlas"],["per","👥 Personajes"],["tiempo","⏳ Línea de tiempo"],["armonia","✝ Armonía de los Evangelios"],["temas","🏷 Temas bíblicos"],["mios","📂 Mis recursos"]];
+ V.innerHTML=`<div class="card"><h2>Herramientas de estudio</h2><div id="htabs" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">${T.map(t=>`<button class="${hv==t[0]?"btn":"btn2"}" data-h="${t[0]}" style="white-space:nowrap;flex:none">${t[1]}</button>`).join("")}</div></div><div class="card" id="hbody" style="margin-top:14px"><div class="empty">Cargando…</div></div>`;
+ V.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{hv=b.dataset.h;rHerr()});
+ const B=$("#hbody");await Promise.all([load("rv1909"),loadRec(),loadMapa()]);
+ ({atlas:hAtlas,per:hPer,tiempo:hTiempo,armonia:hArm,temas:hTemas,mios:hMios})[hv](B)}
+function prefs(){if(PREF)return PREF;PREF={};for(const k in MAPA.idx){const [b,c]=k.split(".").map(Number);for(const i in MAPA.idx[k])(PREF[i]=PREF[i]||[]).push([b,c,MAPA.idx[k][i]])}return PREF}
+function hAtlas(B){if(!atl.vb)atl.vb=vbReg(REG[1]);const M=MAPA,R=prefs(),q=fold(atl.q||"");
+ const nomL=i=>{const n=M.pl[i][0],m=/ (\d+)$/.exec(n);return esL(n)+(m&&M.pl.some((p,j)=>j!=i&&esL(p[0])==esL(n))?" ("+m[1]+")":"")};
+ let ids=M.pl.map((p,i)=>i).filter(i=>R[i]);if(atl.lib>=0)ids=ids.filter(i=>R[i].some(r=>r[0]==atl.lib));
+ const vis=ids.filter(i=>{const p=M.pl[i];return p[2]>=atl.vb[0]&&p[2]<=atl.vb[0]+atl.vb[2]&&p[3]>=atl.vb[1]&&p[3]<=atl.vb[1]+atl.vb[3]}).sort((a,b)=>M.pl[b][4]-M.pl[a][4]);
+ const z=atl.vb[2]/Math.max(300,Math.min((B.clientWidth||1000)-40,1300)),pu=[],lab=vis.filter(i=>{const p=M.pl[i];if(pu.length>=(atl.lib>=0?40:28)||pu.some(u=>Math.abs(u[0]-p[2])<70*z&&Math.abs(u[1]-p[3])<16*z))return false;pu.push([p[2],p[3]]);return true});
+ if(atl.sel!=null&&!lab.includes(atl.sel))lab.push(atl.sel);
+ const res=q?ids.filter(i=>fold(esL(M.pl[i][0])+" "+M.pl[i][0]).includes(q)).sort((a,b)=>M.pl[b][4]-M.pl[a][4]).slice(0,30):[];
+ const s=atl.sel!=null?M.pl[atl.sel]:null,sr=s?R[atl.sel]:[];
+ B.innerHTML=`<div class="row" style="margin-bottom:8px">${REG.map((r,i)=>`<button class="chip" data-reg="${i}">${r[0]}</button>`).join("")}<button class="chip" id="zin">＋ Acercar</button><button class="chip" id="zout">－ Alejar</button></div>
+ <div class="row" style="margin-bottom:8px"><input id="aq" placeholder="Buscar lugar: Belén, Éfeso, Nínive…" value="${esc(atl.q)}" style="flex:1;min-width:200px"><select id="alib"><option value="-1">Todos los libros</option>${LIB.map((l,i)=>`<option value="${i}" ${atl.lib==i?"selected":""}>${l[0]}</option>`).join("")}</select></div>
+ ${res.length?`<div style="margin-bottom:8px">${res.map(i=>`<button class="chip" data-pl="${i}">${esc(nomL(i))}</button>`).join("")}</div>`:q?`<p class="muted">No encontré ese lugar.</p>`:""}
+ <svg class="mapa" id="atlas" preserveAspectRatio="xMidYMid meet" viewBox="${atl.vb.map(v=>v.toFixed(1)).join(" ")}" style="aspect-ratio:${(atl.vb[2]/atl.vb[3]).toFixed(3)};max-height:72vh" role="img" aria-label="Atlas bíblico"><path class="land" d="${M.land}" style="stroke-width:${.6*z}"/><path class="lake" d="${M.lakes}" style="stroke-width:${.4*z}"/><path class="riv" d="${M.rivers}" style="stroke-width:${.9*z}"/>
+ ${vis.map(i=>{const p=M.pl[i];return `<circle data-pl="${i}" cx="${p[2]}" cy="${p[3]}" r="${(atl.sel==i?6:Math.min(4.5,1.6+Math.log10(1+p[4])))*z}" style="stroke-width:${z}" class="${atl.sel==i?"on":""}"><title>${esc(esL(p[0]))}</title></circle>`}).join("")}
+ ${lab.map(i=>{const p=M.pl[i];return `<text x="${p[2]+6*z}" y="${p[3]+4*z}" style="font-size:${12*z}px;stroke-width:${3*z}px">${esc(esL(p[0]))}</text>`}).join("")}</svg>
+ <p class="muted" style="margin:6px 0">${vis.length} lugares en esta vista${atl.lib>=0?" de "+LIB[atl.lib][0]:""}. Toque un punto para ver dónde aparece en la Biblia.</p>
+ ${s?`<div class="per"><b style="font-size:18px">${esc(nomL(atl.sel))}</b>${esL(s[0])!=s[0]?` <span class="muted">(${esc(s[0])})</span>`:""} <span class="muted">· ${esc(TIP[s[1]]||s[1]||"lugar")} · mencionado ${s[4]} veces</span>
+  <p style="margin:6px 0 2px"><b>Dónde aparece:</b></p><div>${sr.slice(0,60).map(r=>refBtn(key(r[0],r[1]-1,r[2][0]-1),LIB[r[0]][1]+" "+r[1]+":"+r[2].join(","))).join(" · ")}${sr.length>60?` <span class="muted">y ${sr.length-60} capítulos más</span>`:""}</div></div>`:""}
+ <p class="muted" style="margin-top:8px">Ubicaciones: OpenBible.info (CC BY 4.0); las antiguas pueden ser aproximadas. Mapa base: Natural Earth.</p>`;
+ B.querySelectorAll("[data-reg]").forEach(b=>b.onclick=()=>{atl.vb=vbReg(REG[+b.dataset.reg]);hAtlas(B)});
+ const zoom=f=>{const v=atl.vb,cx=v[0]+v[2]/2,cy=v[1]+v[3]/2,w=Math.min(1000,Math.max(25,v[2]*f)),h=w*v[3]/v[2];atl.vb=[cx-w/2,cy-h/2,w,h];hAtlas(B)};
+ $("#zin").onclick=()=>zoom(.6);$("#zout").onclick=()=>zoom(1.6);
+ B.querySelectorAll("[data-pl]").forEach(e=>e.onclick=()=>{const i=+e.dataset.pl,p=M.pl[i];atl.sel=i;if(e.tagName!="circle"){const w=Math.min(atl.vb[2],40),h=w*.7;atl.vb=[p[2]-w/2,p[3]-h/2,w,h]}hAtlas(B)});
+ let tq;$("#aq").oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{atl.q=e.target.value;hAtlas(B);const a=$("#aq");a.focus();a.setSelectionRange(a.value.length,a.value.length)},300)};
+ $("#alib").onchange=e=>{atl.lib=+e.target.value;atl.sel=null;if(atl.lib>=0){const xs=ids.length?null:0;const L=M.pl.map((p,i)=>i).filter(i=>R[i]&&R[i].some(r=>r[0]==atl.lib));if(L.length){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;L.forEach(i=>{const p=M.pl[i];x0=Math.min(x0,p[2]);x1=Math.max(x1,p[2]);y0=Math.min(y0,p[3]);y1=Math.max(y1,p[3])});let w=Math.max(80,(x1-x0)*1.2),h=Math.max(55,(y1-y0)*1.2);if(w/h>1.6)h=w/1.6;else w=h*1.6;atl.vb=[(x0+x1)/2-w/2,(y0+y1)/2-h/2,w,h]}}hAtlas(B)};
+ enlazarRefs(B)}
+async function hPer(B){if(!S.premium){B.innerHTML=bloqueo("Personajes y genealogías","Más de 3.100 personas de la Biblia con su familia, su linaje y los capítulos donde aparecen.");return}
+ const D2=await loadPer();if(!PCH){PCH={};for(const k in D2.idx){const [b,c]=k.split(".").map(Number);D2.idx[k].forEach(i=>(PCH[i]=PCH[i]||[]).push([b,c]))}}
+ const best=n=>D2.p.reduce((m,p,i)=>p[0]==n&&(m<0||p[7]>D2.p[m][7])?i:m,-1);
+ const ln=a=>a.length?a.map(n=>`<button class="lnk" data-n="${esc(n)}">${esc(esN(n))}</button>`).join(", "):"—";
+ if(perV!=null){const p=D2.p[perV];const lin=[];let cur=perV,g=0;while(cur>=0&&g<40){const pa=D2.p[cur][2];if(!pa.length)break;const f=best(pa[0]);if(f<0||lin.includes(f))break;lin.push(f);cur=f;g++}
+  const ch=(PCH[perV]||[]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  B.innerHTML=`<button class="btn2" id="pvol">‹ Volver</button><div class="per" style="margin-top:10px"><b style="font-size:20px">${esc(esN(p[0]))}</b>${p[0]!=esN(p[0])?` <span class="muted">(${esc(p[0])})</span>`:""}<p style="margin:4px 0" ${p[8]?"":'lang="en" class="muted"'}>${esc(p[1])}</p>
+   <p style="margin:2px 0"><b>Padres:</b> ${ln(p[2])}</p><p style="margin:2px 0"><b>Hermanos:</b> ${ln(p[3])}</p><p style="margin:2px 0"><b>Cónyuge:</b> ${ln(p[4])}</p><p style="margin:2px 0"><b>Hijos:</b> ${ln(p[5])}</p>${p[6]?`<p style="margin:2px 0"><b>Grupo:</b> ${esc(tribu(p[6]))}</p>`:""}
+   ${lin.length?`<p style="margin:8px 0 2px"><b>Linaje (por el padre):</b></p><p style="margin:0">${[...lin].reverse().map(i=>`<button class="lnk" data-i="${i}">${esc(esN(D2.p[i][0]))}</button>`).join(" → ")} → <b>${esc(esN(p[0]))}</b></p>`:""}
+   <p style="margin:8px 0 2px"><b>Aparece en ${ch.length} capítulos:</b></p><div>${ch.slice(0,80).map(r=>refBtn(key(r[0],r[1]-1,0),LIB[r[0]][1]+" "+r[1])).join(" · ")}</div></div>
+   <p class="muted">Datos: STEPBible.org / Tyndale House (CC BY 4.0).${p[8]?"":" Descripción en inglés."}</p>`;
+  $("#pvol").onclick=()=>{perV=null;hPer(B)};
+  B.querySelectorAll("[data-i]").forEach(e=>e.onclick=()=>{perV=+e.dataset.i;hPer(B)});
+  B.querySelectorAll("[data-n]").forEach(e=>e.onclick=()=>{const j=best(e.dataset.n);if(j>=0){perV=j;hPer(B)}});enlazarRefs(B);window.scrollTo(0,0);return}
+ const q=fold(perQ);let L=D2.p.map((p,i)=>i);L=q?L.filter(i=>fold(esN(D2.p[i][0])+" "+D2.p[i][0]).includes(q)):L;L.sort((a,b)=>D2.p[b][7]-D2.p[a][7]);
+ B.innerHTML=`<h3>Personajes de la Biblia <span class="muted">(${D2.p.length})</span></h3><input id="pq" placeholder="Buscar: Abraham, Débora, Pedro…" value="${esc(perQ)}" style="width:100%;margin-bottom:8px">
+  ${L.slice(0,60).map(i=>`<button class="lugar" data-i="${i}"><b>${esc(esN(D2.p[i][0]))}</b> <span class="muted" ${D2.p[i][8]?"":'lang="en"'}>· ${esc(D2.p[i][1])}</span></button>`).join("")||`<div class="empty">Sin resultados.</div>`}
+  ${L.length>60?`<p class="muted">Mostrando 60 de ${L.length}. Escriba un nombre para buscar.</p>`:""}`;
+ B.querySelectorAll("[data-i]").forEach(e=>e.onclick=()=>{perV=+e.dataset.i;hPer(B)});
+ let t;$("#pq").oninput=e=>{clearTimeout(t);t=setTimeout(()=>{perQ=e.target.value;hPer(B);const a=$("#pq");a.focus();a.setSelectionRange(a.value.length,a.value.length)},300)}}
+function hTiempo(B){const eras=[...new Set(REC.tiempo.map(e=>e[0]))];
+ B.innerHTML=`<h3>Línea de tiempo bíblica</h3><p class="muted">Fechas aproximadas según la cronología tradicional; los estudiosos difieren en varias de ellas.</p>
+ <div class="row" style="margin:8px 0">${eras.map((e,i)=>`<button class="chip" data-era="${i}">${esc(e)}</button>`).join("")}</div>
+ ${eras.map((e,i)=>`<h3 id="era${i}" style="margin:18px 0 6px;color:var(--az)">${esc(e)}</h3><div style="border-left:3px solid var(--vd);padding-left:14px">${REC.tiempo.filter(x=>x[0]==e).map(x=>{const p=parseKey(x[3][0].split("-")[0]);return `<div style="margin:0 0 12px;position:relative"><span style="position:absolute;left:-21px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--vd);border:2px solid #fff"></span><span class="muted" style="font-size:13px">${esc(x[1])}</span><br><b>${esc(x[2])}</b><br><span style="font-family:'Source Serif 4',serif;font-size:15px">«${esc(vtext("rv1909",p.b,p.c,p.v).slice(0,160))}${vtext("rv1909",p.b,p.c,p.v).length>160?"…":""}»</span><br>${x[3].map(k=>refBtn(k,refCita(k))).join(" · ")}</div>`}).join("")}</div>`).join("")}`;
+ B.querySelectorAll("[data-era]").forEach(b=>b.onclick=()=>$("#era"+b.dataset.era).scrollIntoView({behavior:"smooth"}));enlazarRefs(B)}
+function hArm(B){const H=["Mateo","Marcos","Lucas","Juan"];
+ B.innerHTML=`<h3>Armonía de los Evangelios</h3><p class="muted">La vida de Jesús en orden, con los pasajes paralelos de cada Evangelio. Toque una cita para leerla.</p>
+ <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;min-width:560px"><thead><tr style="background:var(--s1)"><th style="text-align:left;padding:8px">Evento</th>${H.map(h=>`<th style="padding:8px;text-align:left">${h}</th>`).join("")}</tr></thead>
+ <tbody>${REC.armonia.map((r,i)=>`<tr style="border-bottom:1px solid var(--bd)"><td style="padding:7px 8px"><b>${esc(r[0])}</b></td>${r.slice(1).map(k=>`<td style="padding:7px 8px;white-space:nowrap">${k?refBtn(k,refCita(k).replace(/^\S+ /,"")):`<span class="muted">—</span>`}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+ enlazarRefs(B)}
+function hTemas(B){const t=temaV!=null?REC.temas[temaV]:null;
+ B.innerHTML=`<h3>Temas bíblicos</h3><p class="muted">Versículos clave por tema, para estudiar, predicar o aconsejar.</p><div style="margin:8px 0">${REC.temas.map((x,i)=>`<button class="chip" data-t="${i}" style="${temaV==i?"background:var(--vd);color:#fff":""}">${esc(x[0])}</button>`).join("")}</div>
+ ${t?`<h3 style="margin-top:14px">${esc(t[0])}</h3>${t[1].map(k=>{const [a,b]=k.split("-"),p=parseKey(a),fin=b?+b-1:p.v;let tx=[];for(let v=p.v;v<=fin;v++)tx.push(vtext("rv1909",p.b,p.c,v));return `<div class="cmp"><b>${refBtn(k,refCita(k))}</b> <span style="font-family:'Source Serif 4',serif">${esc(tx.join(" "))}</span></div>`}).join("")}<div class="row" style="margin-top:10px"><button class="btn2" id="tcopy">Copiar estos versículos</button></div>`:`<div class="empty">Elija un tema.</div>`}`;
+ B.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{temaV=+b.dataset.t;hTemas(B)});
+ if($("#tcopy"))$("#tcopy").onclick=()=>navigator.clipboard.writeText(t[0].toUpperCase()+"\n\n"+t[1].map(k=>{const p=parseKey(k.split("-")[0]);return refCita(k)+" — "+vtext("rv1909",p.b,p.c,p.v)}).join("\n")+"\n\n— e-Biblia · SkyNet Genesis").then(()=>toast("Versículos copiados"),()=>toast("No se pudo copiar"));
+ enlazarRefs(B)}
+let URLS=[];
+function hMios(B){URLS.forEach(u=>URL.revokeObjectURL(u));URLS=[];const mp=MODS.filter(m=>m.tipo=="mapas"),lb=MODS.filter(m=>m.tipo=="libro"),ot=MODS.filter(m=>!["mapas","libro"].includes(m.tipo));
+ B.innerHTML=`<h3>Mis recursos instalados</h3>${!MODS.length?`<div class="empty">Todavía no ha instalado recursos.<br><br><button class="btn" onclick="verAyuda()">Cómo instalar recursos</button></div>`:""}
+ ${mp.map(m=>`<h3 style="margin-top:14px">🗺 ${esc(m.nombre)} <span class="muted">(${m.data.length})</span></h3><div class="mgrid">${m.data.map((x,i)=>{const u=URL.createObjectURL(x[1]);URLS.push(u);return `<button data-img="${m.id}|${i}"><img src="${u}" alt="">${esc(x[0].slice(0,60))}</button>`}).join("")}</div>`).join("")}
+ ${lb.map(m=>`<h3 style="margin-top:14px">📚 ${esc(m.nombre)} <span class="muted">(${m.data.length} secciones)</span></h3><div style="max-height:260px;overflow:auto;border:1px solid var(--bd);border-radius:10px">${m.data.map((x,i)=>`<button class="lugar" data-lib="${m.id}|${i}">${esc(x[0].slice(0,100))}</button>`).join("")}</div>`).join("")}
+ ${ot.length?`<h3 style="margin-top:14px">Biblias, comentarios y diccionarios</h3>${ot.map(m=>`<p style="margin:4px 0">• <b>${esc(m.nombre)}</b> <span class="muted">· ${esc(m.tipo)} · ${esc(m.cuenta||"")}</span></p>`).join("")}`:""}
+ ${MODS.length?`<p class="muted" style="margin-top:10px"><a href="#mas">Instalar más recursos</a></p>`:""}`;
+ B.querySelectorAll("[data-img]").forEach(b=>b.onclick=()=>{const [id,i]=b.dataset.img.split("|"),m=MODS.find(x=>x.id==id),x=m.data[+i],u=URL.createObjectURL(x[1]);URLS.push(u);modal(`<h3>${esc(x[0])}</h3><img src="${u}" alt="" style="width:100%;max-height:70vh;object-fit:contain"><div class="row" style="margin-top:10px"><button id="no">Cerrar</button></div>`,()=>{$("#no").onclick=cerrarM})});
+ B.querySelectorAll("[data-lib]").forEach(b=>b.onclick=()=>{const [id,i]=b.dataset.lib.split("|"),m=MODS.find(x=>x.id==id),x=m.data[+i];modal(`<h3>${esc(x[0])}</h3><div style="max-height:62vh;overflow:auto;white-space:pre-wrap;font-family:'Source Serif 4',serif;font-size:17px;line-height:1.6">${esc(x[1])}</div><div class="row" style="margin-top:10px"><button id="no">Cerrar</button></div>`,()=>{$("#no").onclick=cerrarM})})}
+function verAyuda(){location.hash="mas";let n=0;const t=setInterval(()=>{const a=$("#ayudaInst");if(a||++n>30){clearInterval(t);if(!a)return;setTimeout(()=>{a.scrollIntoView({block:"start"});a.style.outline="3px solid var(--vd)";setTimeout(()=>a.style.outline="",3000)},150)}},100)}
+/* recursos */
+const LINKS=[["🎧","Torre Fuerte – devocional diario","Spotify · unos 3 minutos cada mañana","https://open.spotify.com/show/1z7RWM1SDcVgYBFdDr7oq3"],["📖","RV 60 en Audio Latino","Spotify · lecturas bíblicas","https://open.spotify.com/show/3m0g3vKchgIDODsIymzbrF"],["▶","RV-60 Liderazgo Cristiano","YouTube · clases bíblicas","https://www.youtube.com/@RV60LiderazgoCristiano"],["💬","Comunidad Torre Fuerte","Canal de WhatsApp","https://whatsapp.com/channel/0029Vb9IRUzHltYDRwxK3v0k"],["✈","Torre Fuerte en Telegram","Canal de Telegram","https://t.me/torrefuertehechos29"]];
+const MISLIB=[["Teología Fundamental", "https://www.autoreseditores.com/libro/34288/ricardo-londono-gonzalez/teologia-fundamental.html"], ["Historia de la Iglesia Antigua", "https://www.autoreseditores.com/libro/29350/ricardo-londono-gonzalez/historia-de-la-iglesia-antigua.html"], ["Historia de la Iglesia Antigua · Volumen 2", "https://www.autoreseditores.com/libro/31474/ricardo-londono-gonzalez/historia-de-la-iglesia-antigua-volumen-2.html"], ["Cristianismo bajo ataque", "https://www.autoreseditores.com/libro/33916/ricardo-londono-gonzalez/cristianismo-bajo-ataque.html"], ["Principios de Filología Bíblica", "https://www.autoreseditores.com/libro/22759/carlos-ricardo-londono-gonzalez/principios-de-filologia-biblica.html"], ["Los Manuscritos Sagrados", "https://www.autoreseditores.com/libro/25534/ricardo-londono-gonzalez/los-manuscritos-sagrados.html"], ["Tratado de Sociología Cristiana Fundamental", "https://www.autoreseditores.com/libro/26909/ricardo-londono-gonzalez/tratado-de-sociologia-cristiana-fundamental.html"], ["Costumbres judaizantes en el cristianismo", "https://www.autoreseditores.com/libro/21629/ricardo-londono-gonzalez/costumbres-judaizantes-en-el-cristianismo.html"], ["La Confesión de La Rochelle 1559", "https://www.autoreseditores.com/libro/21590/ricardo-londono-gonzalez/la-confesion-de-la-rochelle-1559.html"]];
+const CLASICOS=[["La práctica de la presencia de Dios","Hermano Lorenzo"],["El poder de la oración","E. M. Bounds"],["Todo por gracia","C. H. Spurgeon"],["Esperando en Dios","Andrew Murray"],["Humildad","Andrew Murray"]];
+function rMas(){const n=Math.max(5,+(S.cupos||20));if(EB&&EB.rMas($("#v-mas")))return;
+ $("#v-mas").innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start">
+ ${EB?EB.cardCuenta()+EB.cardIglesia():`<div class="card"><h2>Plan Estudio</h2>${planHTML()}<div class="row" style="margin-top:12px">${S.premium?`<span class="chip">✓ Activo (demostración)</span><button id="desact">Volver a la versión gratis</button>`:`<button class="btn" id="act2">Probar el Plan Estudio</button>`}</div></div>
+ <div class="card"><h2>Para iglesias</h2><p>El pastor compra cupos para su congregación en un solo pago y cada miembro entra con su propio correo.</p>
+  <label class="muted">Número de personas</label><input id="cupos" type="number" min="5" value="${n}" style="width:100%">
+  <div class="precio" style="margin-top:12px" id="totc"></div><p class="muted" id="detc">cada 3 meses</p><p class="muted" style="margin:0">Desde 20 personas: 10 % de descuento · desde 50 personas: 15 %.</p>
+  <button class="btn" id="pedirc">Pagar los cupos con Bold</button><p class="muted">Pago con tarjeta, PSE o Nequi. Los cupos se activan solos cuando Bold confirma el pago. ¿Dudas? WhatsApp de soporte 304 437 5758.</p></div>`}
+ <div class="card"><h2>Devocional diario</h2><p>Acompañe su lectura con el devocional y las clases bíblicas de Ricardo Londoño.</p><div class="links">${LINKS.map(l=>`<a href="${l[3]}" target="_blank" rel="noopener"><span style="font-size:22px">${l[0]}</span><span>${l[1]}<small>${l[2]}</small></span></a>`).join("")}</div></div>
+ <div class="card"><h2>Clásicos de la Fe</h2><p>Libros clásicos de la fe cristiana en ediciones de SkyNet Genesis.</p>${CLASICOS.map(c=>`<div class="item"><span><b>${c[0]}</b><br><span class="muted">${c[1]}</span></span></div>`).join("")}<div class="links"><a href="https://www.amazon.com/stores/author/B0BYW2FHHG" target="_blank" rel="noopener"><span style="font-size:22px">📚</span><span>Ver los libros en Amazon<small>Ebook y tapa blanda</small></span></a></div>
+ <h3 style="margin-top:16px">Libros de alto impacto</h3><p class="muted" style="margin:2px 0 6px">Teología, historia de la Iglesia y estudios bíblicos.</p>${MISLIB.map(l=>`<a class="item" href="${l[1]}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span><b>${l[0]}</b></span><span class="chip" style="white-space:nowrap;flex:none">Ver libro ›</span></a>`).join("")}
+ <div class="links"><a href="https://www.autoreseditores.com/rikardolondono" target="_blank" rel="noopener"><span style="font-size:22px">✍</span><span>Ver más libros<small>Autores Editores</small></span></a></div></div>
+ ${modsHTML()}
+ ${predHTML()}</div>`;
+ const calc=()=>{const k=Math.max(5,parseInt($("#cupos").value)||5);S.cupos=k;save();const d=k>=50?.15:k>=20?.1:0,u=Math.round(9900*(1-d)),t=k*u;$("#totc").textContent="$"+t.toLocaleString("es-CO");$("#detc").textContent=d?`cada 3 meses · $${u.toLocaleString("es-CO")} por persona (antes $9.900, ${d*100} % menos) · ahorra $${(k*9900-t).toLocaleString("es-CO")}`:"cada 3 meses · $9.900 por persona";};
+ $("#pedirc").onclick=()=>toast("El pago con Bold se activa en la app publicada (e-biblia.skynetgenesis.com)");
+ if($("#cupos")){$("#cupos").oninput=calc;calc()}enlazarMods();if($("#binst2"))$("#binst2").onclick=()=>$("#binst").onclick();
+ if($("#act2"))$("#act2").onclick=()=>{S.premium=true;save();rMas();toast("Plan Estudio activo (demostración)")};
+ if($("#desact"))$("#desact").onclick=()=>{S.premium=false;save();rMas();toast("Ahora ve la app como un usuario gratis")};if(EB)EB.enlazarMas()}
+/* módulos de e-Sword */
+const MODS=[];
+const IDB={db:null,open(){return this.db?Promise.resolve(this.db):new Promise((res,rej)=>{try{const r=indexedDB.open("ebiblia",1);r.onupgradeneeded=()=>r.result.createObjectStore("mods",{keyPath:"id"});r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
+ async tx(mode,f){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction("mods",mode),st=t.objectStore("mods"),r=f(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})},
+ all(){return this.tx("readonly",s=>s.getAll())},put(m){return this.tx("readwrite",s=>s.put(m))},del(id){return this.tx("readwrite",s=>s.delete(id))}};
+function rtf(s){if(s==null)return"";s=String(s);
+ s=s.replace(/\\'([0-9a-f]{2})/gi,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\u(-?\d+)\??/g,(m,n)=>String.fromCharCode(n<0?+n+65536:+n));
+ s=s.replace(/\{[^{}]*\\super[^{}]*\}/g,"").replace(/\\(par|line)d?\b/g,"\n").replace(/\\[a-z]+-?\d* ?/gi,"").replace(/[{}]/g,"").replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"");
+ return s.replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n").trim()}
+function registrar(m){if(m.tipo=="biblia"){VER[m.id]=m.abrev;VERL[m.id]=m.nombre+" (importada)";D[m.id]=m.data}MODS.push(m)}
+function pintarVer(){$("#segVer").innerHTML=Object.keys(VER).map(v=>`<button data-v="${esc(v)}" title="${esc(VERL[v])}">${esc(VER[v])}</button>`).join("");
+ $("#selPar").innerHTML=`<option value="">Sin paralelo</option>`+Object.keys(VER).map(v=>`<option value="${esc(v)}">Paralelo: ${esc(VER[v])}</option>`).join("");
+ $("#qv").innerHTML=Object.keys(VER).map(v=>`<option value="${esc(v)}">${esc(VERL[v])}</option>`).join("")}
+let sqlListo=null;
+function cargarSQL(){return sqlListo=sqlListo||new Promise((res,rej)=>{const s=document.createElement("script");s.src="lib/sql-asm.js";s.onload=()=>initSqlJs().then(res,rej);s.onerror=()=>rej(new Error("sql"));document.head.appendChild(s)})}
+async function leerModulo(file){const SQL=await cargarSQL();let db;
+ try{db=new SQL.Database(new Uint8Array(await file.arrayBuffer()));db.exec("select name from sqlite_master")}catch(e){throw new Error("Este archivo es del formato antiguo de e-Sword (cifrado) o no es un módulo. Use la versión .bblx, .cmtx o .dctx.")}
+ const q=s=>{try{const r=db.exec(s);return r[0]?r[0]:{columns:[],values:[]}}catch(e){return null}};
+ const tabs=(q("select name from sqlite_master where type='table'")||{values:[]}).values.map(x=>String(x[0]).toLowerCase());
+ let nombre=file.name.replace(/\.[^.]+$/,""),abrev=nombre.slice(0,8);const det=q("select * from Details limit 1");
+ if(det&&det.values[0]){const o={};det.columns.forEach((c,i)=>o[c.toLowerCase()]=det.values[0][i]);if(o.title)nombre=rtf(o.title).slice(0,80);if(o.abbreviation)abrev=rtf(o.abbreviation).slice(0,10)}
+ const m={id:"m"+Date.now().toString(36),nombre,abrev,archivo:file.name};
+ if(tabs.includes("bible")){const r=q("select Book,Chapter,Verse,Scripture from Bible");const data=D.rv1909.map(bk=>bk.map(ch=>ch.map(()=>"")));let n=0;
+  r.values.forEach(([b,c,v,t])=>{if(b>=1&&b<=66&&data[b-1][c-1]&&v>=1&&v<=data[b-1][c-1].length){data[b-1][c-1][v-1]=rtf(t).replace(/\n/g," ");n++}});
+  if(n<100)throw new Error("El módulo no trae versículos que se puedan leer.");Object.assign(m,{tipo:"biblia",data,cuenta:n+" versículos"})}
+ else if(tabs.includes("versecommentary")){const r=q("select Book,ChapterBegin,VerseBegin,ChapterEnd,VerseEnd,Comments from VerseCommentary");
+  Object.assign(m,{tipo:"comentario",data:r.values.map(x=>[x[0],x[1],x[2],x[3],x[4],rtf(x[5])]),cuenta:r.values.length+" comentarios"})}
+ else if(tabs.includes("dictionary")){const r=q("select Topic,Definition from Dictionary");Object.assign(m,{tipo:"diccionario",data:r.values.map(x=>[rtf(x[0]),rtf(x[1])]),cuenta:r.values.length+" artículos"})}
+ else{const info=t=>(q(`pragma table_info("${t}")`)||{values:[]}).values.map(x=>String(x[1]));
+  const MIME=u=>u[0]==0x89&&u[1]==0x50?"image/png":u[0]==0xFF&&u[1]==0xD8?"image/jpeg":u[0]==0x47&&u[1]==0x49?"image/gif":u[0]==0x42&&u[1]==0x4D?"image/bmp":null;
+  const imgs=[],libro=[];
+  for(const t of tabs.filter(t=>t!="details")){const r=q(`select * from "${t}"`);if(!r||!r.values.length)continue;
+   for(const row of r.values){const bl=row.find(v=>v instanceof Uint8Array&&MIME(v));if(bl){const nm=row.map((v,i)=>typeof v=="string"&&v.length<200?rtf(v):"").filter(Boolean)[0]||("Imagen "+(imgs.length+1));imgs.push([nm,new Blob([bl],{type:MIME(bl)})])}}
+   if(!imgs.length){const cols=r.columns.map(c=>c.toLowerCase());let ci=cols.findIndex(c=>/content|comments|devotion|text|notes|definition|body/.test(c));
+    if(ci<0){let best=-1,len=0;cols.forEach((c,i)=>{const L=r.values.reduce((a,row)=>a+(typeof row[i]=="string"?row[i].length:0),0);if(L>len){len=L;best=i}});ci=best}
+    if(ci>=0)r.values.forEach(row=>{const tx=typeof row[ci]=="string"?rtf(row[ci]):"";if(tx.trim().length<3)return;const otros=row.filter((v,i)=>i!=ci&&v!=null&&!(v instanceof Uint8Array)&&String(v).length<120),txt=otros.filter(v=>typeof v=="string"&&!/^\d+$/.test(v)).map(v=>rtf(v)),num=otros.filter(v=>typeof v=="number"||/^\d+$/.test(String(v)));const ti=txt.join(" · ")||(num.length?(t.startsWith("devot")?"Día ":"")+num.join("/"):"")||("Sección "+(libro.length+1));libro.push([ti,tx])})}}
+  if(imgs.length)Object.assign(m,{tipo:"mapas",data:imgs,cuenta:imgs.length+" imágenes"});
+  else if(libro.length)Object.assign(m,{tipo:"libro",data:libro,cuenta:libro.length+" secciones"});
+  else throw new Error("No reconozco este módulo o viene bloqueado. e-Biblia lee .bblx, .cmtx, .dctx, .mapx, .topx y .devx.")}
+ db.close();return m}
+function comentariosDe(b,c,v){const B=b+1,C=c+1,V=v+1,out=[];MODS.filter(m=>m.tipo=="comentario").forEach(m=>m.data.forEach(([bk,cb,vb,ce,ve,t])=>{if(bk==B&&(cb<C||cb==C&&vb<=V)&&(ce>C||ce==C&&(ve||vb)>=V)&&t)out.push([m.nombre,t])}));return out}
+function buscarDicc(q){const f=fold(q),out=[];MODS.filter(m=>m.tipo=="diccionario").forEach(m=>m.data.forEach(([t,d])=>{if(out.length<30&&fold(t).includes(f))out.push([m.nombre,t,d])}));return out}
+function modsHTML(){return `<div class="card"><h2>Mis módulos de e-Sword</h2><p>Instale Biblias, comentarios, diccionarios, mapas y libros en formato de e-Sword.</p>
+ <div class="per" style="background:var(--s2)" id="ayudaInst"><b style="font-size:17px">Cómo instalar recursos</b>
+  <p class="muted" style="margin:4px 0 8px">Toque cada tipo para ver qué archivo sirve y dónde aparece.</p>
+  <details class="ay"><summary>📖 Biblias</summary><p>Archivos <b>.bblx</b> o <b>.bbli</b>. Aparecen como una versión más en <b>Leer</b>, junto a RV 1909.</p></details>
+  <details class="ay"><summary>💬 Comentarios</summary><p>Archivos <b>.cmtx</b> o <b>.cmti</b>. Se ven en el panel del versículo, en <b>Comentarios</b>.</p></details>
+  <details class="ay"><summary>🔤 Diccionarios</summary><p>Archivos <b>.dctx</b> o <b>.dcti</b>. Se buscan en la pestaña <b>Diccionario</b>.</p></details>
+  <details class="ay"><summary>🗺 Mapas e imágenes</summary><p>Archivos <b>.mapx</b>. Se ven en <b>Herramientas › Mis recursos</b>.</p></details>
+  <details class="ay"><summary>📚 Libros y devocionales</summary><p>Archivos <b>.topx</b> (libros y temas) y <b>.devx</b> (devocionales). Se leen en <b>Herramientas › Mis recursos</b>.</p></details>
+  <details class="ay" open><summary>🌐 Desde un sitio web de confianza</summary><ol><li>Abra el sitio y descargue el módulo. Si viene en .zip, no hace falta descomprimirlo.</li><li>Vuelva aquí, toque <b>Importar módulos</b> y elija el archivo en <b>Descargas</b>.</li><li>Listo: queda instalado en este equipo.</li></ol>
+   <div class="row"><a href="https://www.biblesupport.com/e-sword-downloads/category/47-foreign-language-bibles/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;border-radius:10px;padding:9px 14px;font-weight:600;background:var(--vd);color:#fff">BibleSupport: Biblias en otros idiomas</a><a href="https://www.biblesupport.com/e-sword-downloads/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;border-radius:10px;padding:9px 14px;font-weight:600;background:#fff;color:var(--az);border:1px solid var(--bd)">BibleSupport: todos</a></div>
+   <p class="muted" style="margin:6px 0 0">BibleSupport es un sitio externo (en inglés) que pide crear una cuenta gratis para descargar.</p></details>
+  <details class="ay"><summary>💻 Desde su computador</summary><ol><li>Si usa e-Sword, sus módulos están en <b>Documentos › e-Sword</b> (o en <b>Archivos de programa › e-Sword</b>).</li><li>Toque <b>Importar módulos</b>, entre a esa carpeta y elija uno o varios archivos.</li><li>Con e-Biblia instalada, también basta con hacer doble clic en el archivo.</li></ol></details>
+  <details class="ay"><summary>📱 Desde el celular</summary><ol><li>Descargue el módulo con el navegador del celular.</li><li>Toque <b>Importar módulos</b> y elíjalo en <b>Archivos › Descargas</b>.</li></ol></details>
+  <details class="ay"><summary>⚠ Qué no sirve</summary><p>Los módulos antiguos de e-Sword (.bbl, .cmt, .dct), los bloqueados o pagados (.refx y los que piden clave) y los de otros programas (MySword, theWord).</p></details>
+ </div>
+ <p class="muted">e-Biblia guarda sus módulos solo en este equipo y no los comparte con nadie.</p>
+ <label class="btn" style="display:inline-flex;align-items:center;border-radius:10px;padding:10px 16px;cursor:pointer">Importar módulos<input type="file" id="fmod" multiple accept=".bblx,.cmtx,.dctx,.bbli,.cmti,.dcti,.mapx,.topx,.devx,.zip" style="display:none"></label>
+ <div id="mlist" style="margin-top:10px">${MODS.length?MODS.map(m=>`<div class="item"><span><b>${esc(m.nombre)}</b> <span class="chip">${m.tipo}</span><br><span class="muted">${esc(m.abrev)} · ${esc(m.cuenta)}</span></span><button data-del="${esc(m.id)}">Quitar</button></div>`).join(""):`<p class="muted">Aún no ha importado módulos.</p>`}</div></div>`}
+let JSZ=null;
+async function cargarZip(){if(window.JSZip)return window.JSZip;if(!JSZ)JSZ=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";sc.onload=()=>ok(window.JSZip);sc.onerror=()=>no(new Error("No se pudo abrir el .zip; revise su conexión"));document.head.appendChild(sc)});return JSZ}
+const EXT=/\.(bblx|cmtx|dctx|bbli|cmti|dcti|mapx|topx|devx)$/i;
+async function expandir(file){if(!/\.zip$/i.test(file.name))return [file];const Z=await cargarZip(),z=await Z.loadAsync(file),out=[];
+ for(const n of Object.keys(z.files)){const e=z.files[n];if(!e.dir&&EXT.test(n))out.push(new File([await e.async("blob")],n.split("/").pop()))}
+ if(!out.length)throw new Error("El .zip no trae módulos de e-Sword (.bblx, .cmtx, .dctx)");return out}
+async function importarArchivos(files){let ok=0;for(const f0 of files){let lista;try{lista=await expandir(f0)}catch(e){toast(e.message);continue}
+ for(const file of lista){toast("Instalando "+file.name+"…");try{const m=await leerModulo(file);await IDB.put(m).catch(()=>{});const i=MODS.findIndex(x=>x.id==m.id);if(i>=0)MODS.splice(i,1);registrar(m);if(m.tipo=="biblia")pintarVer();ok++;toast(`«${m.nombre}» instalado: ${m.cuenta}`)}catch(e){toast(e.message||"No se pudo leer "+file.name)}}}
+ return ok}
+let CAT=null;
+async function rCatalogo(){const E=$("#catal");if(!E)return;try{if(!CAT)CAT=await (await fetch("data/mods/catalogo.json")).json()}catch(e){E.innerHTML=`<p class="muted">No se pudo cargar el catálogo.</p>`;return}
+ E.innerHTML=CAT.map(c=>{const ins=MODS.some(m=>m.id=="cat-"+c.id);return `<div class="item"><span><b>${esc(c.nombre)}</b> <span class="chip">${esc(c.idioma)}</span><br><span class="muted">${esc(c.abrev)} · ${c.mb} MB</span></span>${ins?`<span class="chip" style="background:#E3F6F2;color:#0E8571">✓ Instalada</span>`:`<button class="btn" data-cat="${c.id}">Instalar</button>`}</div>`}).join("");
+ E.querySelectorAll("[data-cat]").forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent="Descargando…";try{const m=await (await fetch("data/mods/"+b.dataset.cat+".json")).json();await IDB.put(m).catch(()=>{});registrar(m);pintarVer();toast(`«${m.nombre}» instalada: ya aparece entre sus versiones`);rMas()}catch(e){b.disabled=false;b.textContent="Instalar";toast("No se pudo instalar; revise su conexión")}})}
+function enlazarMods(){const f=$("#fmod");if(!f)return;f.onchange=async()=>{if(!plan("la importación de módulos de e-Sword")){f.value="";return}
+ await importarArchivos([...f.files]);f.value="";rMas()};
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const id=b.dataset.del,i=MODS.findIndex(m=>m.id==id);if(i<0)return;const m=MODS[i];MODS.splice(i,1);delete VER[id];delete VERL[id];delete D[id];if(S.ver==id)S.ver="rv1909";if(S.par==id)S.par="";save();await IDB.del(id).catch(()=>{});pintarVer();rMas();toast("Módulo quitado")})}
+/* instalar y predeterminada */
+let promptInst=null;
+const enIframe=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const instalada=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function pintarInstalar(){const b=$("#binst");if(b)b.style.display=(enIframe||instalada())?"none":""}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptInst=e;pintarInstalar()});
+window.addEventListener("appinstalled",()=>{promptInst=null;pintarInstalar();toast("e-Biblia quedó instalada")});
+$("#binst").onclick=async()=>{if(promptInst){promptInst.prompt();try{await promptInst.userChoice}catch(e){}promptInst=null;return}
+ modal(`<h3>Instalar e-Biblia</h3><p><b>Computador (Chrome o Edge):</b> menú ⋮ › «Instalar e-Biblia» (o el ícono de instalar en la barra de direcciones).</p><p><b>Android:</b> menú ⋮ › «Instalar aplicación».</p><p><b>iPhone:</b> botón Compartir › «Agregar a inicio».</p><div class="row"><button class="btn" id="no">Entendido</button></div>`,()=>{$("#no").onclick=cerrarM})};
+pintarInstalar();
+function predHTML(){return `<div class="card"><h2>Instálela y úsela como predeterminada</h2><p>Instale e-Biblia en su computador o celular para abrirla como cualquier programa${enIframe?" (disponible en la app publicada)":""}.</p>
+ ${!enIframe&&!instalada()?`<button class="btn" id="binst2">⬇ Instalar e-Biblia</button>`:""}
+ <h3 style="margin-top:14px">Abrir los módulos de e-Sword con e-Biblia</h3><p class="muted">Ya instalada, haga que sus archivos .bblx, .cmtx y .dctx se abran con e-Biblia:</p>
+ <ol class="muted" style="padding-left:18px"><li>En Windows, clic derecho sobre un módulo › «Abrir con» › «Elegir otra aplicación».</li><li>Escoja <b>e-Biblia</b> y marque «Usar siempre esta aplicación».</li><li>Desde ese momento, con doble clic el módulo se importa solo.</li></ol></div>`}
+if("launchQueue" in window&&window.launchQueue)launchQueue.setConsumer(async p=>{if(!p.files||!p.files.length)return;if(!plan("la importación de módulos de e-Sword"))return;
+ for(const h of p.files){try{const f=await h.getFile();const m=await leerModulo(f);await IDB.put(m).catch(()=>{});registrar(m);if(m.tipo=="biblia")pintarVer();toast(`«${m.nombre}» importado`)}catch(e){toast(e.message||"No se pudo abrir el módulo")}}
+ location.hash="mas"});
+/* arranque */
+load("rv1909").then(async()=>{pintarVer();try{(await IDB.all()||[]).forEach(registrar);pintarVer()}catch(e){}if(!VER[S.ver])S.ver="rv1909";if(S.par&&!VER[S.par])S.par="";$("#carga").style.display="none";vista();if(EB)EB.iniciar();load("kjv");loadX()}).catch(()=>{$("#carga").textContent="No se pudo abrir la Biblia. Revise su conexión y recargue la página."});
+}
+</script>
+</body>
+</html>
