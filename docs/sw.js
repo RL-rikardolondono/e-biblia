@@ -1,5 +1,5 @@
 // e-Biblia: guarda la app y los textos que se van abriendo para leer sin señal. Las cuentas y pagos siempre van a la base.
-const V = 'eb-017055', BASE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './config.js', './data/rv1909.json'];
+const V = 'eb-048386', BASE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './config.js', './data/rv1909.json'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(BASE).catch(() => {}))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x !== 'eb-datos').map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

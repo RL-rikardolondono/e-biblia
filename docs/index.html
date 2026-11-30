@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script src="config.js?v=017055"></script>
+<script src="config.js?v=048386"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>e-Biblia · Estudio bíblico</title>
@@ -299,7 +299,7 @@ const EB=EBC?(()=>{
  let NEON=null,TEST=null,est=null,ses=false,adm=null,pushT=0,enviando=false;
  try{TEST=sessionStorage.getItem("eb_test_user")}catch(e){}
  const $$=s=>document.querySelectorAll(s),peso=n=>"$"+Number(n||0).toLocaleString("es-CO"),fecha=d=>d?new Date(String(d).slice(0,10)+"T12:00:00").toLocaleDateString("es-CO",{day:"numeric",month:"long",year:"numeric"}):"",
-  hoyISO=()=>new Date(Date.now()-5*36e5).toISOString().slice(0,10),
+  hoyISO=()=>(est&&est.hoy)||new Date(Date.now()-5*36e5).toISOString().slice(0,10),/* la fecha la manda el servidor: el reloj del equipo puede estar mal */
   dias=h=>h?Math.round((new Date(String(h).slice(0,10)+"T12:00:00")-new Date(hoyISO()+"T12:00:00"))/864e5)+1:0,
   lsG=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},lsS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
  /* ---------- conexión ---------- */
@@ -314,7 +314,10 @@ const EB=EBC?(()=>{
   const t=await jwt();if(!t)throw new Error("Su sesión venció. Ingrese de nuevo.");
   let r=await fetch(EBC.DATA_URL+"/rpc/"+fn,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+t},body:JSON.stringify(args||{})});
   if(r.status==401){TOK=null;const t2=await jwt();if(t2)r=await fetch(EBC.DATA_URL+"/rpc/"+fn,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+t2},body:JSON.stringify(args||{})})}
-  const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(limpia(j&&(j.message||j.error)));
+  let j=await r.json().catch(()=>null);
+  /* el token recién emitido puede llegar con la hora de Neon Auth un segundo adelantada: la base lo toma como anónimo; se espera y se repite */
+  for(let k=0;k<3&&r.status==400&&/Inicie sesi/i.test(j&&j.message||"");k++){await new Promise(z=>setTimeout(z,1200));r=await fetch(EBC.DATA_URL+"/rpc/"+fn,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+t},body:JSON.stringify(args||{})});j=await r.json().catch(()=>null)}
+  if(!r.ok)throw new Error(limpia(j&&(j.message||j.error)));
   if(j&&typeof j=="object"&&j.error&&Object.keys(j).length==1)throw new Error(j.error);return j}
  let TOK=null;
  async function jwt(){if(TOK&&TOK.exp>Date.now()+60e3)return TOK.t;
@@ -408,18 +411,18 @@ const EB=EBC?(()=>{
  function cuenta(modo,extra){extra=extra||{};
   if(modo=="ingresar"||modo=="super"){const sup=modo=="super";
    modal(`<h3>${sup?"Acceso SkyNet Genesis":"Ingresar a e-Biblia"}</h3>${sup?`<p class="muted">Solo para el Superadministrador.</p>`:`<p class="muted">${esc(extra.motivo||"Entre con su correo para usar el Plan Estudio y tener sus notas en todos sus equipos.")}</p>`}
-    <form id="fIng" class="stack"><label class="muted" for="iCor">Correo</label><input id="iCor" type="email" autocomplete="username" value="${sup?SUPER:esc(extra.correo||"")}" required>${campoClave("iCla","Contraseña","current-password")}${ERR("iErr")}
+    <form id="fIng" class="stack" novalidate><label class="muted" for="iCor">Correo</label><input id="iCor" type="email" autocomplete="username" value="${sup?SUPER:esc(extra.correo||"")}" required>${campoClave("iCla","Contraseña","current-password")}${ERR("iErr")}
     <div class="row"><button class="btn" id="iBtn">Ingresar</button><button type="button" id="iNo">Cancelar</button></div></form>
     <p class="row" style="margin-top:10px"><button type="button" class="btn2" id="iOlv">¿Olvidó su contraseña?</button>${sup?`<button type="button" class="btn2" id="iPri">Primera vez: crear la cuenta</button>`:`<button type="button" class="btn" id="iCre">Crear cuenta gratis</button>`}</p>`,()=>{ojos();
     $("#iNo").onclick=cerrarM;$("#iOlv").onclick=()=>cuenta("recuperar",{correo:$("#iCor").value});
     if($("#iCre"))$("#iCre").onclick=()=>cuenta("crear",extra);if($("#iPri"))$("#iPri").onclick=()=>cuenta("crear",{super:true});
     $("#fIng").onsubmit=async ev=>{ev.preventDefault();const m=bloq();if(m)return err("iErr",`Por seguridad, espere ${m} minutos para intentar de nuevo.`);
-     const c=$("#iCor").value.trim().toLowerCase(),k=$("#iCla").value;if(!c||!k)return err("iErr","Escriba su correo y su contraseña.");
+     const c=$("#iCor").value.trim().toLowerCase(),k=$("#iCla").value;if(!c||!k)return err("iErr","Escriba su correo y su contraseña.");if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(c))return err("iErr","Revise el correo: no parece válido.");
      const fin=ocupado($("#iBtn"),"Entrando…");try{await login(c,k);lsS("eb_bloq",null);cerrarM();await entrar();toast(est&&est.superadmin?"Bienvenido, Superadministrador.":"¡Bienvenido! Su cuenta está abierta.");if(extra.luego)extra.luego()}
      catch(e){fallo();err("iErr",e.message)}finally{fin()}}});return}
   if(modo=="crear"){const sup=!!extra.super;
    modal(`<h3>${sup?"Crear la cuenta del Superadministrador":"Crear su cuenta gratis"}</h3>${sup?"":`<p>Use el <b>Plan Estudio 15 días gratis</b>, sin tarjeta. Después decide si lo activa por $9.900 cada 3 meses; si no, sigue con la versión gratis y conserva sus notas.</p>`}
-    <form id="fCre" class="stack">${sup?"":`<label class="muted" for="cNom">Su nombre</label><input id="cNom" autocomplete="name" required>`}
+    <form id="fCre" class="stack" novalidate>${sup?"":`<label class="muted" for="cNom">Su nombre</label><input id="cNom" autocomplete="name" required>`}
     <label class="muted" for="cCor">Correo</label><input id="cCor" type="email" autocomplete="username" value="${sup?SUPER:esc(extra.correo||"")}" ${sup?"readonly":""} required>
     ${campoClave("cCla","Contraseña (mínimo 10 caracteres, con letras y números)")}${campoClave("cCl2","Escríbala otra vez")}
     ${sup?"":`<label class="muted" for="cCod">Código de su iglesia (opcional)</label><input id="cCod" placeholder="Ej. IGL-AB12-CD34" value="${esc(extra.codigo||"")}" autocapitalize="characters">
@@ -438,18 +441,18 @@ const EB=EBC?(()=>{
      catch(e){err("cErr",e.message)}finally{fin()}}});return}
   if(modo=="recuperar"){
    modal(`<h3>Recuperar la contraseña</h3>${extra.vencido?`<p style="color:#9B1C1C">El enlace ya se usó o venció. Pida uno nuevo.</p>`:""}<p class="muted">Le enviamos un enlace a su correo para crear una contraseña nueva. Sirve una sola vez y vence en 1 hora.</p>
-    <form id="fRec" class="stack"><label class="muted" for="rCor">Correo</label><input id="rCor" type="email" value="${esc(extra.correo||"")}" required>${ERR("rErr")}<div class="row"><button class="btn" id="rBtn">Enviar el enlace</button><button type="button" id="rNo">Cancelar</button></div></form>`,()=>{
-    $("#rNo").onclick=cerrarM;$("#fRec").onsubmit=async ev=>{ev.preventDefault();const c=$("#rCor").value.trim().toLowerCase();if(!c)return err("rErr","Escriba su correo.");const fin=ocupado($("#rBtn"),"Enviando…");
+    <form id="fRec" class="stack" novalidate><label class="muted" for="rCor">Correo</label><input id="rCor" type="email" value="${esc(extra.correo||"")}" required>${ERR("rErr")}<div class="row"><button class="btn" id="rBtn">Enviar el enlace</button><button type="button" id="rNo">Cancelar</button></div></form>`,()=>{
+    $("#rNo").onclick=cerrarM;$("#fRec").onsubmit=async ev=>{ev.preventDefault();const c=$("#rCor").value.trim().toLowerCase();if(!c)return err("rErr","Escriba su correo.");if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(c))return err("rErr","Revise el correo: no parece válido.");const fin=ocupado($("#rBtn"),"Enviando…");
      try{if(!EBC.test)await authPost("/request-password-reset",{email:c,redirectTo:location.origin+location.pathname})}catch(e){}
      fin();const oc=c.replace(/^(.{2}).*(@.*)$/,(m,a,b)=>a+"••••••"+b);modal(`<h3>Revise su correo</h3><p>Si <b>${esc(oc)}</b> tiene una cuenta en e-Biblia, le llegará un enlace en unos minutos. Revise también la carpeta de correo no deseado.</p><div class="row"><button class="btn" id="mx">Entendido</button></div>`,()=>$("#mx").onclick=cerrarM)}});return}
   if(modo=="nueva"){
-   modal(`<h3>Cree su contraseña nueva</h3><form id="fNue" class="stack">${campoClave("nCla","Contraseña nueva (mínimo 10 caracteres, con letras y números)")}${campoClave("nCl2","Escríbala otra vez")}${ERR("nErr")}<div class="row"><button class="btn" id="nBtn">Guardar la contraseña</button></div></form>`,()=>{ojos();
+   modal(`<h3>Cree su contraseña nueva</h3><form id="fNue" class="stack" novalidate>${campoClave("nCla","Contraseña nueva (mínimo 10 caracteres, con letras y números)")}${campoClave("nCl2","Escríbala otra vez")}${ERR("nErr")}<div class="row"><button class="btn" id="nBtn">Guardar la contraseña</button></div></form>`,()=>{ojos();
     $("#fNue").onsubmit=async ev=>{ev.preventDefault();const k=$("#nCla").value,ec=errClave(k);if(ec)return err("nErr",ec);if(k!==$("#nCl2").value)return err("nErr","Las dos contraseñas no son iguales.");
      const fin=ocupado($("#nBtn"),"Guardando…");try{await authPost("/reset-password",{newPassword:k,token:extra.token});cerrarM();toast("Contraseña guardada. Ya puede ingresar.");cuenta("ingresar")}catch(e){err("nErr",e.message)}finally{fin()}}});return}
  }
  function bienvenida(r){const t=r&&r.prueba,ig=est&&est.acceso&&est.acceso.via=="iglesia"&&est.iglesia;modal(`<h3>¡Bienvenido a e-Biblia!</h3>${ig?`<p><b>${esc(est.iglesia.nombre)} le da el Plan Estudio hasta el ${fecha(est.acceso.hasta)}</b>: diccionario hebreo y griego, interlineal, referencias, personajes, notas, estudios en PDF y planes de lectura.</p>`:t?`<p>Su <b>Plan Estudio está activo gratis hasta el ${fecha(t)}</b>: diccionario hebreo y griego, interlineal, referencias, personajes, notas, estudios en PDF y planes de lectura.</p>`:est&&est.acceso&&est.acceso.premium?`<p>Su Plan Estudio está activo hasta el ${fecha(est.acceso.hasta)}.</p>`:`<p>Este correo ya usó su prueba gratis. Puede activar el Plan Estudio por $9.900 cada 3 meses.</p>`}
   ${r&&r.aviso?`<p style="color:#9B1C1C">${esc(r.aviso)}</p>`:""}<p class="muted">Lo que escriba (notas, resaltados, estudios) queda guardado en su cuenta y lo ve en todos sus equipos.</p><div class="row"><button class="btn" id="mx">Empezar</button></div>`,()=>$("#mx").onclick=cerrarM)}
- function completar(s){modal(`<h3>Complete su registro</h3><p class="muted">Su cuenta (${esc(s.email||"")}) está creada. Falta su nombre.</p><form id="fCom" class="stack"><label class="muted" for="kNom">Su nombre</label><input id="kNom" required>
+ function completar(s){modal(`<h3>Complete su registro</h3><p class="muted">Su cuenta (${esc(s.email||"")}) está creada. Falta su nombre.</p><form id="fCom" class="stack" novalidate><label class="muted" for="kNom">Su nombre</label><input id="kNom" required>
   <label class="muted" for="kCod">Código de su iglesia (opcional)</label><input id="kCod" placeholder="Ej. IGL-AB12-CD34"><label style="display:flex;gap:8px"><input type="checkbox" id="kOk" style="min-height:0;width:20px;height:20px"> <span class="muted">Acepto los términos de uso y el tratamiento de mis datos.</span></label>${TERM}${ERR("kErr")}
   <div class="row"><button class="btn" id="kBtn">Terminar</button><button type="button" id="kSal">Cerrar sesión</button></div></form>`,()=>{$("#kSal").onclick=()=>{cerrarM();cerrarSesion()};
   $("#fCom").onsubmit=async ev=>{ev.preventDefault();if($("#kNom").value.trim().length<3)return err("kErr","Escriba su nombre.");if(!$("#kOk").checked)return err("kErr","Debe aceptar los términos de uso y el tratamiento de datos.");
@@ -548,7 +551,7 @@ const EB=EBC?(()=>{
   if($("#pedirc"))$("#pedirc").onclick=e=>{const n=Math.max(5,parseInt($("#cupos").value)||5);
    if(!ses||!est||!est.registrado)return cuenta("crear",{motivo:"Cree su cuenta para registrar su iglesia y pagar los cupos.",luego:()=>{location.hash="mas"}});
    if(g&&g.admin)return pagar("cupos",n,e.target);
-   modal(`<h3>Registrar su iglesia</h3><p class="muted">Usted queda como administrador de los cupos (su cuenta usa uno de ellos).</p><form id="fIgl" class="stack"><label class="muted" for="gNom">Nombre de la iglesia</label><input id="gNom" required><label class="muted" for="gCiu">Ciudad</label><input id="gCiu">${ERR("gErr")}<div class="row"><button class="btn" id="gBtn">Registrar y pagar ${n} cupos</button><button type="button" id="gNo">Cancelar</button></div></form>`,()=>{
+   modal(`<h3>Registrar su iglesia</h3><p class="muted">Usted queda como administrador de los cupos (su cuenta usa uno de ellos).</p><form id="fIgl" class="stack" novalidate><label class="muted" for="gNom">Nombre de la iglesia</label><input id="gNom" required><label class="muted" for="gCiu">Ciudad</label><input id="gCiu">${ERR("gErr")}<div class="row"><button class="btn" id="gBtn">Registrar y pagar ${n} cupos</button><button type="button" id="gNo">Cancelar</button></div></form>`,()=>{
     $("#gNo").onclick=cerrarM;$("#fIgl").onsubmit=async ev=>{ev.preventDefault();const fin=ocupado($("#gBtn"));try{await rpc("iglesia_crear",{p_nombre:$("#gNom").value,p_ciudad:$("#gCiu").value});await cargar();cerrarM();vista();pagar("cupos",n)}catch(x){err("gErr",x.message)}finally{fin()}}})};
   on("#iUni",()=>unirse($("#iCod").value,"iUErr"));
   on("#iSal",()=>modal(`<h3>Salir de los cupos</h3><p>Su cuenta deja de usar el cupo de ${esc(g.nombre)}. Sus notas siguen guardadas.</p><div class="row"><button class="btn" id="sOk">Salir</button><button id="sNo">Cancelar</button></div>`,()=>{$("#sNo").onclick=cerrarM;$("#sOk").onclick=async()=>{try{await rpc("iglesia_salir");cerrarM();await refrescar("Salió de los cupos de la iglesia.")}catch(e){toast(e.message)}}}));
@@ -557,7 +560,7 @@ const EB=EBC?(()=>{
   on("#iAgr",e=>{const k=parseInt($("#iMas").value)||0;if(k<1)return toast("Escriba cuántos cupos quiere agregar.");pagar("agregar",k,e.target)});
   on("#iGua",async()=>{try{await rpc("iglesia_datos",{p_nombre:$("#iNom").value,p_ciudad:$("#iCiu").value});await refrescar("Datos de la iglesia guardados.")}catch(e){toast(e.message)}});
   $$("[data-ret]").forEach(b=>b.onclick=()=>modal(`<h3>Retirar a ${esc(b.dataset.nom)}</h3><p>Su cupo queda libre para otra persona. Sus notas no se borran.</p><div class="row"><button class="btn" id="rOk">Retirar</button><button id="rNo">Cancelar</button></div>`,()=>{$("#rNo").onclick=cerrarM;$("#rOk").onclick=async()=>{try{await rpc("iglesia_retirar",{p_user:b.dataset.ret});cerrarM();await refrescar("Persona retirada: el cupo quedó libre.")}catch(e){toast(e.message)}}}))}
- function cambiarClave(){modal(`<h3>Cambiar la contraseña</h3><form id="fCam" class="stack">${campoClave("aAct","Contraseña actual","current-password")}${campoClave("aNue","Contraseña nueva (mínimo 10 caracteres, con letras y números)")}${campoClave("aNu2","Escríbala otra vez")}${ERR("aErr")}<div class="row"><button class="btn" id="aBtn">Cambiar</button><button type="button" id="aNo">Cancelar</button></div></form>`,()=>{ojos();$("#aNo").onclick=cerrarM;
+ function cambiarClave(){modal(`<h3>Cambiar la contraseña</h3><form id="fCam" class="stack" novalidate>${campoClave("aAct","Contraseña actual","current-password")}${campoClave("aNue","Contraseña nueva (mínimo 10 caracteres, con letras y números)")}${campoClave("aNu2","Escríbala otra vez")}${ERR("aErr")}<div class="row"><button class="btn" id="aBtn">Cambiar</button><button type="button" id="aNo">Cancelar</button></div></form>`,()=>{ojos();$("#aNo").onclick=cerrarM;
   $("#fCam").onsubmit=async ev=>{ev.preventDefault();const k=$("#aNue").value,ec=errClave(k,est&&est.yo&&est.yo.correo);if(ec)return err("aErr",ec);if(k!==$("#aNu2").value)return err("aErr","Las dos contraseñas no son iguales.");
    const fin=ocupado($("#aBtn"));try{if(!EBC.test)await authPost("/change-password",{currentPassword:$("#aAct").value,newPassword:k,revokeOtherSessions:false});cerrarM();toast("Contraseña cambiada.")}catch(e){err("aErr",e.message)}finally{fin()}}})}
 
@@ -567,16 +570,16 @@ const EB=EBC?(()=>{
   const fila=u=>`<tr><td><b>${esc(u.nombre)}</b><br><span class="muted">${esc(u.correo)}</span></td><td>${u.acceso.premium?`✓ ${esc(u.acceso.via)} hasta ${fecha(u.acceso.hasta)}`:"Gratis"}${u.iglesia?`<br><span class="muted">${esc(u.iglesia)}</span>`:""}</td><td class="muted">${fecha(u.creado)}<br>${u.ultimo?"últ. "+fecha(u.ultimo):""}</td><td>${u.bloqueado?`<span class="chip" style="background:#FDECEC;color:#9B1C1C">Bloqueada</span> <button class="btn2" data-des="${esc(u.correo)}">Desbloquear</button>`:`<button class="btn2" data-blo="${esc(u.correo)}">Bloquear</button>`}</td></tr>`;
   const us=a.usuarios.filter(u=>!q||(u.nombre+" "+u.correo).toLowerCase().includes(q));
   V.innerHTML=`<div class="card" style="margin-bottom:14px;background:#1E3A5F;color:#fff"><h2 style="color:#fff;margin:0">Superadministrador · e-Biblia</h2><p style="margin:4px 0 0;color:#BFD3EE">${esc(est.email||SUPER)} · Modo Superadministrador: ve todo el Plan Estudio para revisar la calidad.</p></div>
-   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px">${[["Cuentas",t.usuarios],["Con Plan Estudio",t.activos],["Iglesias",t.iglesias],["Ventas del mes",peso(t.ventasMes)]].map(x=>`<div class="card"><p class="muted" style="margin:0">${x[0]}</p><div class="precio">${x[1]}</div></div>`).join("")}</div>
-   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start">
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-bottom:14px">${[["Cuentas",t.usuarios],["Con Plan Estudio",t.activos],["Iglesias",t.iglesias],["Ventas del mes",peso(t.ventasMes)]].map(x=>`<div class="card" style="min-width:0"><p class="muted" style="margin:0">${x[0]}</p><div class="precio" style="font-size:clamp(22px,7vw,34px);overflow-wrap:anywhere">${x[1]}</div></div>`).join("")}</div>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px;align-items:start">
    <div class="card"><h3>Avisos</h3>${(est.avisos||[]).slice(0,15).map(v=>`<p class="muted" style="margin:6px 0">${v.leido?"":"● "}${fecha(v.fecha)} · ${esc(v.txt)}</p>`).join("")||`<p class="muted">Sin avisos.</p>`}
     <div class="row"><button class="btn" id="sPrue">Pago de prueba de $1.000</button><button id="sLei">Marcar leídos</button><button id="sSal">Cerrar sesión</button></div></div>
    <div class="card"><h3>Pagos para revisar (${a.revisar.length})</h3><p class="muted">Solo pagos que Bold aprobó y no se aplicaron solos. Nada se regala: siempre con motivo.</p>${a.revisar.map(r=>`<div class="item" style="cursor:default;flex-wrap:wrap"><span><b>${esc(r.concepto)}</b> · ${peso(r.total)}<br><span class="muted">${esc(r.correo||"")} · ${esc(r.nota||"")} · ref ${esc(r.ref||"")}</span></span><span class="row"><button class="btn2" data-apl="${esc(r.pedido)}">Aplicar</button><button class="btn2" data-anu="${esc(r.pedido)}">Anular</button></span></div>`).join("")||`<p class="muted">No hay pagos para revisar.</p>`}</div>
    <div class="card" style="grid-column:1/-1"><h3>🔐 Cuentas y accesos (${a.usuarios.length})</h3><p class="muted">Las contraseñas se guardan cifradas y nadie puede verlas (Ley 1581). Si alguien la olvidó, use «¿Olvidó su contraseña?» con su correo.</p>
     <div class="row"><input id="sBus" placeholder="Buscar por nombre o correo" value="${esc(q)}" style="flex:1"><button class="btn2" id="sCsv">Descargar CSV</button></div>
-    <div style="overflow:auto;max-height:480px"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left"><th>Persona</th><th>Plan</th><th>Fechas</th><th></th></tr></thead><tbody>${us.slice(0,300).map(fila).join("")}</tbody></table></div></div>
+    <div style="overflow:auto;max-height:480px"><div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table style="width:100%;min-width:560px;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left"><th>Persona</th><th>Plan</th><th>Fechas</th><th></th></tr></thead><tbody>${us.slice(0,300).map(fila).join("")}</tbody></table></div></div></div>
    <div class="card"><h3>Iglesias (${a.iglesias.length})</h3>${a.iglesias.map(g=>`<div class="item" style="cursor:default"><span><b>${esc(g.nombre)}</b> ${g.ciudad?"· "+esc(g.ciudad):""}<br><span class="muted">${g.usados}/${g.cupos} cupos · ${g.pagadoHasta?"hasta "+fecha(g.pagadoHasta):"sin pagar"} · ${esc(g.admin||"")}</span></span></div>`).join("")||`<p class="muted">Aún no hay iglesias.</p>`}</div>
-   <div class="card"><h3>Pagos (${a.pagos.length})</h3>${a.pagos.slice(0,60).map(p=>`<div class="item" style="cursor:default"><span>${esc(p.concepto)}<br><span class="muted">${fecha(p.fecha)} · ${esc(p.correo||"")} · recibo ${p.recibo||""} · ref ${esc(p.ref||"")}</span></span><b>${peso(p.total)}</b></div>`).join("")||`<p class="muted">Aún no hay pagos.</p>`}</div>
+   <div class="card"><h3>Pagos (${a.pagos.length})</h3>${a.pagos.slice(0,60).map(p=>`<div class="item" style="cursor:default"><span style="min-width:0;overflow-wrap:anywhere">${esc(p.concepto)}<br><span class="muted">${fecha(p.fecha)} · ${esc(p.correo||"")} · recibo ${p.recibo||""} · ref ${esc(p.ref||"")}</span></span><b style="flex:none;white-space:nowrap">${peso(p.total)}</b></div>`).join("")||`<p class="muted">Aún no hay pagos.</p>`}</div>
    <div class="card"><h3>Avisos de Bold</h3>${a.bold.slice(0,20).map(b=>`<p class="muted" style="margin:4px 0">${fecha(b.fecha)} · ${peso(b.valor)} · ${esc(b.resultado)} · ${esc(b.ref||"")}</p>`).join("")||`<p class="muted">Aún no hay avisos de Bold.</p>`}
     <h3>Precios</h3><p class="muted">Plan Estudio ${peso(a.precios.est)} · cupo ${peso(a.precios.c1)} · desde 20: ${peso(a.precios.c20)} · desde 50: ${peso(a.precios.c50)} (cada 3 meses). Deben ser iguales en el firmador de Bold.</p></div>
    <div class="card"><h3>Bitácora</h3>${a.bitacora.slice(0,30).map(b=>`<p class="muted" style="margin:4px 0">${fecha(b.fecha)} · ${esc(b.accion)} · ${esc(b.detalle||"")}</p>`).join("")||`<p class="muted">Sin movimientos.</p>`}</div></div>`;
@@ -1046,7 +1049,7 @@ function rMas(){const n=Math.max(5,+(S.cupos||20));if(EB&&EB.rMas($("#v-mas")))r
  ${modsHTML()}
  ${predHTML()}</div>`;
  const calc=()=>{const k=Math.max(5,parseInt($("#cupos").value)||5);S.cupos=k;save();const d=k>=50?.15:k>=20?.1:0,u=Math.round(9900*(1-d)),t=k*u;$("#totc").textContent="$"+t.toLocaleString("es-CO");$("#detc").textContent=d?`cada 3 meses · $${u.toLocaleString("es-CO")} por persona (antes $9.900, ${d*100} % menos) · ahorra $${(k*9900-t).toLocaleString("es-CO")}`:"cada 3 meses · $9.900 por persona";};
- $("#pedirc").onclick=()=>toast("El pago con Bold se activa en la app publicada (e-biblia.skynetgenesis.com)");
+ if($("#pedirc"))$("#pedirc").onclick=()=>toast("El pago con Bold se activa en la app publicada (e-biblia.skynetgenesis.com)");
  if($("#cupos")){$("#cupos").oninput=calc;calc()}enlazarMods();if($("#binst2"))$("#binst2").onclick=()=>$("#binst").onclick();
  if($("#act2"))$("#act2").onclick=()=>{S.premium=true;save();rMas();toast("Plan Estudio activo (demostración)")};
  if($("#desact"))$("#desact").onclick=()=>{S.premium=false;save();rMas();toast("Ahora ve la app como un usuario gratis")};if(EB)EB.enlazarMas()}
