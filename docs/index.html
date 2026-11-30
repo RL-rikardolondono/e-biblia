@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script src="config.js?v=977897"></script>
+<script src="config.js?v=017055"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>e-Biblia · Estudio bíblico</title>
@@ -310,8 +310,16 @@ const EB=EBC?(()=>{
  async function neon(){if(NEON)return NEON;const m=await import("https://esm.sh/@neondatabase/neon-js@0.7.0-beta");NEON=m.createClient({auth:{url:EBC.AUTH_URL,allowAnonymous:true},dataApi:{url:EBC.DATA_URL}});return NEON}
  async function rpc(fn,args){
   if(EBC.test){const r=await fetch(EBC.DATA_URL+"/rpc/"+fn,{method:"POST",headers:Object.assign({"content-type":"application/json"},TEST?{"x-test-user":TEST}:{}),body:JSON.stringify(args||{})});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(limpia(j&&j.message));if(j&&typeof j=="object"&&j.error&&Object.keys(j).length==1)throw new Error(j.error);return j}
-  const db=await neon();const{data,error}=await db.rpc(fn,args||{});if(error)throw new Error(limpia(error.message));
-  if(data&&typeof data=="object"&&data.error&&Object.keys(data).length==1)throw new Error(data.error);return data}
+  /* producción: token de la sesión pedido directo a Neon Auth (la librería a veces conserva el token anónimo tras ingresar) */
+  const t=await jwt();if(!t)throw new Error("Su sesión venció. Ingrese de nuevo.");
+  let r=await fetch(EBC.DATA_URL+"/rpc/"+fn,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+t},body:JSON.stringify(args||{})});
+  if(r.status==401){TOK=null;const t2=await jwt();if(t2)r=await fetch(EBC.DATA_URL+"/rpc/"+fn,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+t2},body:JSON.stringify(args||{})})}
+  const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(limpia(j&&(j.message||j.error)));
+  if(j&&typeof j=="object"&&j.error&&Object.keys(j).length==1)throw new Error(j.error);return j}
+ let TOK=null;
+ async function jwt(){if(TOK&&TOK.exp>Date.now()+60e3)return TOK.t;
+  try{const r=await fetch(EBC.AUTH_URL+"/token",{credentials:"include",cache:"no-store"});if(!r.ok)return null;const j=await r.json();if(!j||!j.token)return null;
+   let exp=Date.now()+5*6e4;try{exp=JSON.parse(atob(j.token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).exp*1000}catch(e){}TOK={t:j.token,exp};return j.token}catch(e){return null}}
  function authMsg(e){const c=String(e&&e.code||"").toUpperCase(),m=String(e&&e.message||"");
   if(c.includes("INVALID_EMAIL_OR_PASSWORD")||/invalid (email|password)/i.test(m))return "El correo o la contraseña no coinciden. Revise e intente de nuevo, o use «¿Olvidó su contraseña?».";
   if(c.includes("USER_ALREADY_EXISTS")||/already exists/i.test(m))return "Ya existe una cuenta con ese correo. Use «Ingresar» o «¿Olvidó su contraseña?».";
@@ -320,13 +328,13 @@ const EB=EBC?(()=>{
   if(/invalid email/i.test(m))return "Revise el correo: no parece válido.";
   return limpia(m)}
  async function authPost(ruta,datos){const r=await fetch(EBC.AUTH_URL+ruta,{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify(datos)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(authMsg(j));return j}
- async function salirNeon(){try{const d=await neon();await d.auth.signOut()}catch(e){}NEON=null}
+ async function salirNeon(){TOK=null;try{const d=await neon();await d.auth.signOut()}catch(e){}NEON=null}
  async function login(email,clave){
   if(EBC.test){const r=await fetch(EBC.DATA_URL+"/auth/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email})});const j=await r.json();if(!r.ok)throw new Error(j.message);TEST=j.id;sessionStorage.setItem("eb_test_user",j.id);return}
-  await salirNeon();const db=await neon();const{error}=await db.auth.signIn.email({email,password:clave});if(error)throw new Error(authMsg(error));NEON=null}
+  await salirNeon();const db=await neon();const{error}=await db.auth.signIn.email({email,password:clave});if(error)throw new Error(authMsg(error));NEON=null;TOK=null}
  async function crear(nombre,email,clave){
   if(EBC.test){const r=await fetch(EBC.DATA_URL+"/auth/signup",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,name:nombre})});const j=await r.json();if(!r.ok)throw new Error(authMsg(j));TEST=j.id;sessionStorage.setItem("eb_test_user",j.id);return}
-  await salirNeon();const db=await neon();const{error}=await db.auth.signUp.email({name:nombre,email,password:clave});if(error)throw new Error(authMsg(error));NEON=null}
+  await salirNeon();const db=await neon();const{error}=await db.auth.signUp.email({name:nombre,email,password:clave});if(error)throw new Error(authMsg(error));NEON=null;TOK=null}
  async function haySesion(){if(EBC.test)return !!TEST;try{const db=await neon();const r=await db.auth.getSession();return !!(r&&r.data&&r.data.user)}catch(e){return false}}
  async function salir(){if(EBC.test){TEST=null;sessionStorage.removeItem("eb_test_user")}else await salirNeon()}
  function errClave(c,email){if(c.length<10)return "La contraseña debe tener al menos 10 caracteres.";if(!/[a-zñ]/i.test(c)||!/\d/.test(c))return "La contraseña debe tener letras y números.";
