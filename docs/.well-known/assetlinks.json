@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.skynetgenesis.ebiblia",
+      "sha256_cert_fingerprints": [
+        "C7:CD:E7:12:5E:68:93:E2:0F:F0:53:A5:99:5D:CB:44:EB:64:B4:74:F8:F7:E9:20:21:45:05:99:88:0A:01:7C",
+        "91:0C:1B:06:17:58:E9:51:DE:D3:79:6D:BD:E3:89:FF:B0:0D:70:42:74:91:84:62:38:B9:0A:A1:80:BC:8F:70"
+      ]
+    }
+  }
+]
