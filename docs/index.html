@@ -1125,7 +1125,7 @@ async function importarArchivos(files){let ok=0;for(const f0 of files){let lista
  return ok}
 let CAT=null;
 async function rCatalogo(){const E=$("#catal");if(!E)return;try{if(!CAT)CAT=await (await fetch("data/mods/catalogo.json")).json()}catch(e){E.innerHTML=`<p class="muted">No se pudo cargar el catálogo.</p>`;return}
- E.innerHTML=CAT.map(c=>{const ins=MODS.some(m=>m.id=="cat-"+c.id);return `<div class="item"><span><b>${esc(c.nombre)}</b> <span class="chip">${esc(c.idioma)}</span><br><span class="muted">${esc(c.abrev)} · ${c.mb} MB</span></span>${ins?`<span class="chip" style="background:#E3F6F2;color:#0E8571">✓ Instalada</span>`:`<button class="btn" data-cat="${c.id}">Instalar</button>`}</div>`}).join("");
+ E.innerHTML=CAT.map(c=>{const ins=MODS.some(m=>m.id=="cat-"+c.id);return `<div class="item"><span><b>${esc(c.nombre)}</b> <span class="chip">${esc(c.idioma)}</span><br><span class="muted">${esc(c.abrev)} · ${c.mb} MB</span></span>${ins?`<span class="chip" style="background:#E8F1FA;color:#13599C">✓ Instalada</span>`:`<button class="btn" data-cat="${c.id}">Instalar</button>`}</div>`}).join("");
  E.querySelectorAll("[data-cat]").forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent="Descargando…";try{const m=await (await fetch("data/mods/"+b.dataset.cat+".json")).json();await IDB.put(m).catch(()=>{});registrar(m);pintarVer();toast(`«${m.nombre}» instalada: ya aparece entre sus versiones`);rMas()}catch(e){b.disabled=false;b.textContent="Instalar";toast("No se pudo instalar; revise su conexión")}})}
 function enlazarMods(){const f=$("#fmod");if(!f)return;f.onchange=async()=>{if(!plan("la importación de módulos de e-Sword")){f.value="";return}
  await importarArchivos([...f.files]);f.value="";rMas()};
