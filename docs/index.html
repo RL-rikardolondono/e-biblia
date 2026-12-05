@@ -177,7 +177,7 @@ nav.bot{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<script src="https://skynetgenesis.com/pago-exterior.js" defer></script>
+<script>/* pago desde el exterior (PayPal): no va en la app de Google Play */(function(){try{var q=new URLSearchParams(location.search);if(/^android-app:\/\/com\.skynetgenesis\.ebiblia/.test(document.referrer)||q.get("src")=="play"||sessionStorage.getItem("eb_play")=="1")return}catch(e){}var s=document.createElement("script");s.src="https://skynetgenesis.com/pago-exterior.js";s.defer=true;document.head.appendChild(s)})();</script>
 </head>
 <body>
 <div id="carga"><svg width="64" height="64" viewBox="0 0 200 200"><use href="#logo"/></svg>Abriendo la Biblia…</div>
@@ -294,6 +294,9 @@ const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clea
 /* ===================== e-Biblia · PRODUCCIÓN (Neon Auth + Data API + Bold) =====================
    Sin window.EB_CFG (vista previa de Claude) esta parte no se activa y la app funciona en modo demostración.
    En producción la base de datos de Neon decide quién tiene el Plan Estudio, guarda las notas en la nube y aplica los pagos de Bold. */
+/* ---------- versión de Google Play (app Android): cobra con la facturación de Google ---------- */
+const EBPLAY=(()=>{let f=false;try{const q=new URLSearchParams(location.search);f=/^android-app:\/\/com\.skynetgenesis\.ebiblia/.test(document.referrer)||q.get("src")=="play"||sessionStorage.getItem("eb_play")=="1";if(f)sessionStorage.setItem("eb_play","1")}catch(e){}return f})();
+let EBPRECIO=EBPLAY?"$11.400":"$9.900";
 const EBC=window.EB_CFG||null;
 const EB=EBC?(()=>{
  const APP="e-biblia",SUPER="superadmin.ebiblia@skynetgenesis.com",WA="573044375758";
@@ -422,7 +425,7 @@ const EB=EBC?(()=>{
      const fin=ocupado($("#iBtn"),"Entrando…");try{await login(c,k);lsS("eb_bloq",null);cerrarM();await entrar();toast(est&&est.superadmin?"Bienvenido, Superadministrador.":"¡Bienvenido! Su cuenta está abierta.");if(extra.luego)extra.luego()}
      catch(e){fallo();err("iErr",e.message)}finally{fin()}}});return}
   if(modo=="crear"){const sup=!!extra.super;
-   modal(`<h3>${sup?"Crear la cuenta del Superadministrador":"Crear su cuenta gratis"}</h3>${sup?"":`<p>Use el <b>Plan Estudio 15 días gratis</b>, sin tarjeta. Después decide si lo activa por $9.900 cada 3 meses; si no, sigue con la versión gratis y conserva sus notas.</p>`}
+   modal(`<h3>${sup?"Crear la cuenta del Superadministrador":"Crear su cuenta gratis"}</h3>${sup?"":`<p>Use el <b>Plan Estudio 15 días gratis</b>, sin tarjeta. Después decide si lo activa por ${EBPRECIO} cada 3 meses; si no, sigue con la versión gratis y conserva sus notas.</p>`}
     <form id="fCre" class="stack" novalidate>${sup?"":`<label class="muted" for="cNom">Su nombre</label><input id="cNom" autocomplete="name" required>`}
     <label class="muted" for="cCor">Correo</label><input id="cCor" type="email" autocomplete="username" value="${sup?SUPER:esc(extra.correo||"")}" ${sup?"readonly":""} required>
     ${campoClave("cCla","Contraseña (mínimo 10 caracteres, con letras y números)")}${campoClave("cCl2","Escríbala otra vez")}
@@ -451,7 +454,7 @@ const EB=EBC?(()=>{
     $("#fNue").onsubmit=async ev=>{ev.preventDefault();const k=$("#nCla").value,ec=errClave(k);if(ec)return err("nErr",ec);if(k!==$("#nCl2").value)return err("nErr","Las dos contraseñas no son iguales.");
      const fin=ocupado($("#nBtn"),"Guardando…");try{await authPost("/reset-password",{newPassword:k,token:extra.token});cerrarM();toast("Contraseña guardada. Ya puede ingresar.");cuenta("ingresar")}catch(e){err("nErr",e.message)}finally{fin()}}});return}
  }
- function bienvenida(r){const t=r&&r.prueba,ig=est&&est.acceso&&est.acceso.via=="iglesia"&&est.iglesia;modal(`<h3>¡Bienvenido a e-Biblia!</h3>${ig?`<p><b>${esc(est.iglesia.nombre)} le da el Plan Estudio hasta el ${fecha(est.acceso.hasta)}</b>: diccionario hebreo y griego, interlineal, referencias, personajes, notas, estudios en PDF y planes de lectura.</p>`:t?`<p>Su <b>Plan Estudio está activo gratis hasta el ${fecha(t)}</b>: diccionario hebreo y griego, interlineal, referencias, personajes, notas, estudios en PDF y planes de lectura.</p>`:est&&est.acceso&&est.acceso.premium?`<p>Su Plan Estudio está activo hasta el ${fecha(est.acceso.hasta)}.</p>`:`<p>Este correo ya usó su prueba gratis. Puede activar el Plan Estudio por $9.900 cada 3 meses.</p>`}
+ function bienvenida(r){const t=r&&r.prueba,ig=est&&est.acceso&&est.acceso.via=="iglesia"&&est.iglesia;modal(`<h3>¡Bienvenido a e-Biblia!</h3>${ig?`<p><b>${esc(est.iglesia.nombre)} le da el Plan Estudio hasta el ${fecha(est.acceso.hasta)}</b>: diccionario hebreo y griego, interlineal, referencias, personajes, notas, estudios en PDF y planes de lectura.</p>`:t?`<p>Su <b>Plan Estudio está activo gratis hasta el ${fecha(t)}</b>: diccionario hebreo y griego, interlineal, referencias, personajes, notas, estudios en PDF y planes de lectura.</p>`:est&&est.acceso&&est.acceso.premium?`<p>Su Plan Estudio está activo hasta el ${fecha(est.acceso.hasta)}.</p>`:`<p>Este correo ya usó su prueba gratis. Puede activar el Plan Estudio por ${EBPRECIO} cada 3 meses.</p>`}
   ${r&&r.aviso?`<p style="color:#9B1C1C">${esc(r.aviso)}</p>`:""}<p class="muted">Lo que escriba (notas, resaltados, estudios) queda guardado en su cuenta y lo ve en todos sus equipos.</p><div class="row"><button class="btn" id="mx">Empezar</button></div>`,()=>$("#mx").onclick=cerrarM)}
  function completar(s){modal(`<h3>Complete su registro</h3><p class="muted">Su cuenta (${esc(s.email||"")}) está creada. Falta su nombre.</p><form id="fCom" class="stack" novalidate><label class="muted" for="kNom">Su nombre</label><input id="kNom" required>
   <label class="muted" for="kCod">Código de su iglesia (opcional)</label><input id="kCod" placeholder="Ej. IGL-AB12-CD34"><label style="display:flex;gap:8px"><input type="checkbox" id="kOk" style="min-height:0;width:20px;height:20px"> <span class="muted">Acepto los términos de uso y el tratamiento de mis datos.</span></label>${TERM}${ERR("kErr")}
@@ -465,7 +468,7 @@ const EB=EBC?(()=>{
    $("#nCre").onclick=()=>cuenta("crear");$("#nIng").onclick=()=>cuenta("ingresar");$("#nNo").onclick=cerrarM});return}
   const v=est.acceso&&est.acceso.vencio;
   modal(`<h3>${v?"Su Plan Estudio terminó":"Active el Plan Estudio"}</h3><p>${v?`Estuvo activo hasta el ${fecha(v)}. `:""}Para usar ${q} active el Plan Estudio. Sus notas y estudios siguen guardados.</p>${planHTML()}
-   <div class="row" style="margin-top:12px"><button class="btn" id="nPag">Pagar $9.900 y activarlo</button><button id="nNo">Ahora no</button></div>
+   <div class="row" style="margin-top:12px"><button class="btn" id="nPag">Pagar ${EBPRECIO} y activarlo</button><button id="nNo">Ahora no</button></div>
    <p class="muted" style="margin-top:10px">¿Su iglesia compró cupos? Escriba el código:</p><div class="row"><input id="nCod" placeholder="IGL-AB12-CD34" style="flex:1"><button class="btn2" id="nUni">Unirme</button></div>${ERR("nErr")}`,()=>{
    $("#nNo").onclick=cerrarM;$("#nPag").onclick=e=>{cerrarM();pagar("personal",null,e.target)};$("#nUni").onclick=()=>unirse($("#nCod").value,"nErr")})}
  async function unirse(cod,errId){if(!cod.trim())return err(errId,"Escriba el código de su iglesia.");
@@ -480,7 +483,29 @@ const EB=EBC?(()=>{
    lsS("eb_pago_pend",{pedido:p.pedido||null,orden:d.orderId,t:Date.now()});
    new window.BoldCheckout({orderId:d.orderId,currency:d.currency,amount:String(d.amount),apiKey:d.apiKey,integritySignature:d.signature,description:d.description,redirectionUrl:d.redirectionUrl}).open()}
   catch(e){toast(/coincide/.test(e.message)?e.message:"No se pudo abrir el pago. Intente de nuevo o escríbanos por WhatsApp al 304 437 5758.")}finally{fin()}}
+ /* ---------- compra con Google Play (solo en la app Android) ---------- */
+ const SKU="plan_estudio_3m",PLAYV="https://skynetgenesis.com/play-verificar.php";
+ let DG=null;async function dg(){if(DG)return DG;if(!("getDigitalGoodsService" in window))throw new Error("Actualice e-Biblia desde Google Play para comprar.");DG=await window.getDigitalGoodsService("https://play.google.com/billing");return DG}
+ async function precioPlay(){try{const d=await (await dg()).getDetails([SKU]);if(d&&d[0]&&d[0].price){const v=Number(d[0].price.value);EBPRECIO=new Intl.NumberFormat("es-CO",{style:"currency",currency:d[0].price.currency,maximumFractionDigits:0}).format(v).replace(/\s/g,"")}}catch(e){}}
+ async function confirmarPlay(pedido,token){const r=await fetch(PLAYV,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({app:APP,sku:SKU,token,pedido})});const j=await r.json().catch(()=>({}));
+  if(r.ok&&j.ok){try{await (await dg()).consume(token)}catch(e){}const m=lsG("eb_play_pend",{});delete m[token];lsS("eb_play_pend",Object.keys(m).length?m:null);return j}
+  if(r.status==402){const m=lsG("eb_play_pend",{});delete m[token];lsS("eb_play_pend",Object.keys(m).length?m:null)}
+  throw new Error(j.error||"No se pudo confirmar la compra. Intente de nuevo en un momento.")}
+ async function pagarPlay(btn){const fin=ocupado(btn,"Abriendo Google Play…");
+  try{const p=await rpc("pedido_crear",{p_tipo:"personal",p_cupos:null});await dg();
+   const req=new PaymentRequest([{supportedMethods:"https://play.google.com/billing",data:{sku:SKU}}],{total:{label:"Total",amount:{currency:"COP",value:"0"}}});
+   const resp=await req.show();const token=resp.details&&resp.details.purchaseToken;await resp.complete("success");if(!token)throw new Error("Google Play no devolvió la compra.");
+   const m=lsG("eb_play_pend",{})||{};m[token]=p.pedido;lsS("eb_play_pend",m);
+   toast("Estamos confirmando su compra…");const j=await confirmarPlay(p.pedido,token);const s=await cargar().catch(()=>null);vista();
+   if(j.revisar)toast("Recibimos su compra y la estamos revisando. Le avisaremos pronto.");
+   else modal(`<h3>¡Compra aprobada!</h3><p>${s&&s.acceso&&s.acceso.premium?`Su Plan Estudio está activo hasta el <b>${fecha(s.acceso.hasta)}</b>.`:"Su compra quedó registrada."}</p><div class="row"><button class="btn" id="mx">Continuar</button></div>`,()=>$("#mx").onclick=cerrarM)}
+  catch(e){if(e&&e.name=="AbortError")return;toast(e.message||"No se pudo completar la compra.")}finally{fin()}}
+ async function pendientesPlay(){if(!EBPLAY||!ses)return;try{const d=await dg();precioPlay();const ls=await d.listPurchases();const m=lsG("eb_play_pend",{})||{};
+   for(const x of ls||[]){if(x.itemId!=SKU)continue;let ped=m[x.purchaseToken];if(!ped){const p=await rpc("pedido_crear",{p_tipo:"personal",p_cupos:null});ped=p.pedido;m[x.purchaseToken]=ped;lsS("eb_play_pend",m)}
+    try{await confirmarPlay(ped,x.purchaseToken);await refrescar("Su compra de Google Play quedó aplicada.")}catch(e){}}}catch(e){}}
  async function pagar(tipo,cupos,btn,conf){
+  if(EBPLAY&&tipo=="personal"){if(!ses||!est||!est.registrado)return cuenta("crear",{luego:()=>pagar(tipo,cupos)});return pagarPlay(btn)}
+  if(EBPLAY)return toast("Los cupos de iglesia se pagan desde la versión web de e-Biblia.");
   if(!ses||!est||!est.registrado)return cuenta("crear",{luego:()=>pagar(tipo,cupos)});
   let p;try{p=await rpc("pedido_crear",{p_tipo:tipo,p_cupos:cupos==null?null:+cupos})}catch(e){toast(e.message);return}
   const cub=tipo=="personal"?(est.acceso&&est.acceso.premium&&est.acceso.via=="personal"?`Se suma a su plan actual: queda activo hasta 3 meses después del ${fecha(est.acceso.hasta)}.`:"Su Plan Estudio queda activo 3 meses desde hoy."):tipo=="cupos"?"Los cupos quedan activos 3 meses (si ya estaban al día, se suman al período actual).":"Los cupos nuevos quedan activos hasta el fin del período ya pagado.";
@@ -500,9 +525,9 @@ const EB=EBC?(()=>{
  /* ---------- franja del inicio (invitación a usar el Plan Estudio) ---------- */
  function banner(){if(est&&est.superadmin)return "";const a=est&&est.acceso;
   if(!ses||!est||!est.registrado)return `<div class="card" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#E8F0FB;border-color:#BFD3EE;margin-bottom:14px"><span><b>Use el Plan Estudio 15 días gratis.</b> <span class="muted">Diccionario hebreo y griego, interlineal, notas en la nube y estudios en PDF.</span></span><button class="btn" data-eb="crear">Crear cuenta gratis</button></div>`;
-  if(a&&a.premium&&a.via=="prueba"){const n=dias(a.hasta);return `<div class="card" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#E8F0FB;border-color:#BFD3EE;margin-bottom:14px"><span><b>Prueba gratis del Plan Estudio: ${n==1?"queda 1 día":"quedan "+n+" días"}.</b> <span class="muted">Hasta el ${fecha(a.hasta)}.</span></span><button class="btn" data-eb="pagar">Activarlo por $9.900</button></div>`}
-  if(a&&a.premium&&dias(a.hasta)<=7&&a.via!="dueno")return `<div class="card" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#FFF7E0;border-color:#F3DC9A;margin-bottom:14px"><span><b>Su Plan Estudio vence el ${fecha(a.hasta)}.</b></span>${a.via=="iglesia"?`<span class="muted">Avise a quien administra los cupos de su iglesia.</span>`:`<button class="btn" data-eb="pagar">Renovar por $9.900</button>`}</div>`;
-  if(a&&!a.premium)return `<div class="card" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#FFF7E0;border-color:#F3DC9A;margin-bottom:14px"><span><b>${a.vencio?"Su Plan Estudio terminó el "+fecha(a.vencio)+".":"Active el Plan Estudio."}</b> <span class="muted">Sus notas siguen guardadas.</span></span><button class="btn" data-eb="pagar">Activarlo por $9.900</button></div>`;
+  if(a&&a.premium&&a.via=="prueba"){const n=dias(a.hasta);return `<div class="card" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#E8F0FB;border-color:#BFD3EE;margin-bottom:14px"><span><b>Prueba gratis del Plan Estudio: ${n==1?"queda 1 día":"quedan "+n+" días"}.</b> <span class="muted">Hasta el ${fecha(a.hasta)}.</span></span><button class="btn" data-eb="pagar">Activarlo por ${EBPRECIO}</button></div>`}
+  if(a&&a.premium&&dias(a.hasta)<=7&&a.via!="dueno")return `<div class="card" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#FFF7E0;border-color:#F3DC9A;margin-bottom:14px"><span><b>Su Plan Estudio vence el ${fecha(a.hasta)}.</b></span>${a.via=="iglesia"?`<span class="muted">Avise a quien administra los cupos de su iglesia.</span>`:`<button class="btn" data-eb="pagar">Renovar por ${EBPRECIO}</button>`}</div>`;
+  if(a&&!a.premium)return `<div class="card" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#FFF7E0;border-color:#F3DC9A;margin-bottom:14px"><span><b>${a.vencio?"Su Plan Estudio terminó el "+fecha(a.vencio)+".":"Active el Plan Estudio."}</b> <span class="muted">Sus notas siguen guardadas.</span></span><button class="btn" data-eb="pagar">Activarlo por ${EBPRECIO}</button></div>`;
   return ""}
  function enlazarBanner(){$$("[data-eb]").forEach(b=>b.onclick=()=>b.dataset.eb=="crear"?cuenta("crear"):pagar("personal",null,b))}
 
@@ -514,7 +539,7 @@ const EB=EBC?(()=>{
   const sy=lsG("eb_sync",null);
   return `<div class="card" id="ebCuenta"><h2>Mi cuenta</h2><p style="margin:0"><b>${esc(y.nombre)}</b><br><span class="muted">${esc(y.correo)}</span></p><p>${estado}</p>
    ${pend.length?`<p style="background:#FFF7E0;border-radius:10px;padding:8px">Tenemos un pago suyo en revisión. Le avisaremos pronto.</p>`:""}
-   ${a.via=="dueno"?`<button class="btn2" id="ebPrue">Compra de prueba de $1.000</button>`:a.premium&&a.via=="iglesia"?"":`<div class="row"><button class="btn" id="ebPag">${a.premium&&a.via=="personal"?"Renovar 3 meses más · $9.900":"Activar el Plan Estudio · $9.900"}</button></div>`}
+   ${a.via=="dueno"?(EBPLAY?"":`<button class="btn2" id="ebPrue">Compra de prueba de $1.000</button>`):a.premium&&a.via=="iglesia"?"":`<div class="row"><button class="btn" id="ebPag">${a.premium&&a.via=="personal"?"Renovar 3 meses más · "+EBPRECIO:"Activar el Plan Estudio · "+EBPRECIO}</button></div>`}
    <p class="muted" id="ebSync" style="margin:8px 0 0">${sy&&sy.dirty?"Guardando en la nube…":"✓ Sus notas, resaltados y estudios se guardan en la nube."}</p>
    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Pagos y recibos (${(est.pagos||[]).length})</summary>${(est.pagos||[]).length?(est.pagos||[]).map(p=>`<div class="item" style="cursor:default"><span>${esc(p.concepto)}<br><span class="muted">${fecha(p.fecha)} · recibo ${p.recibo||""}${p.hasta?" · hasta el "+fecha(p.hasta):""}</span></span><b>${peso(p.total)}</b></div>`).join(""):`<p class="muted">Aún no tiene pagos.</p>`}</details>
    <details><summary style="cursor:pointer;font-weight:600">Avisos (${(est.avisos||[]).length})</summary>${(est.avisos||[]).map(v=>`<p class="muted" style="margin:6px 0">${fecha(v.fecha)} · ${esc(v.txt)}</p>`).join("")||`<p class="muted">Sin avisos.</p>`}</details>
@@ -522,6 +547,9 @@ const EB=EBC?(()=>{
     <div class="row"><button class="btn2" id="ebClave">Cambiar la contraseña</button><button class="btn2" id="ebCopia">Descargar mis datos</button><button class="btn2" id="ebBorrar" style="color:#9B1C1C">Borrar mi cuenta</button></div></div></details>
    <div class="row" style="margin-top:12px"><button id="ebSalir">Cerrar sesión</button></div></div>`}
  function cardIglesia(){const g=est&&est.iglesia;
+  if(EBPLAY&&!(g&&!g.admin)){/* en la app de Google Play no se venden cupos: la iglesia los administra en la web */
+   if(g&&g.admin){const vig=g.pagadoHasta&&g.pagadoHasta>=hoyISO();return `<div class="card" id="ebIgl"><h2>${esc(g.nombre)}</h2><p>${vig?`<span class="chip">✓ ${g.cupos} cupos activos hasta el ${fecha(g.pagadoHasta)}</span>`:`<span class="chip" style="background:#FFF1D6;color:#8A5A00">Cupos sin pagar o vencidos</span>`}</p><p>Personas: <b>${g.usados} de ${g.cupos}</b></p><div style="background:#E8F0FB;border-radius:12px;padding:10px;margin:8px 0"><p class="muted" style="margin:0">Código para su congregación</p><div class="row" style="align-items:center"><b style="font-size:22px;letter-spacing:1px">${esc(g.codigo)}</b><button class="btn2" id="iCop">Copiar invitación</button></div></div><p class="muted">Los cupos de la iglesia se administran desde la versión web de e-Biblia.</p></div>`}
+   return `<div class="card" id="ebIgl"><h2>Para iglesias</h2><p>Si su iglesia le dio un código, escríbalo aquí para usar el Plan Estudio con su cupo.</p>${ses&&est&&est.registrado?`<div class="row"><input id="iCod" placeholder="IGL-AB12-CD34" style="flex:1"><button class="btn2" id="iUni">Unirme</button></div>${ERR("iUErr")}`:`<button class="btn2" id="ebIng2">Ingresar para escribir el código</button>`}</div>`}
   if(g&&g.admin){const vig=g.pagadoHasta&&g.pagadoHasta>=hoyISO(),libres=g.cupos-g.usados;
    return `<div class="card" id="ebIgl"><h2>${esc(g.nombre)}</h2><p class="muted" style="margin:0">Usted administra los cupos de su iglesia.</p>
     <p>${vig?`<span class="chip">✓ ${g.cupos} cupos activos hasta el ${fecha(g.pagadoHasta)}</span>`:`<span class="chip" style="background:#FFF1D6;color:#8A5A00">${g.pagadoHasta?"Los cupos vencieron el "+fecha(g.pagadoHasta):"Cupos sin pagar"}</span>`}</p>
@@ -554,7 +582,7 @@ const EB=EBC?(()=>{
    if(g&&g.admin)return pagar("cupos",n,e.target);
    modal(`<h3>Registrar su iglesia</h3><p class="muted">Usted queda como administrador de los cupos (su cuenta usa uno de ellos).</p><form id="fIgl" class="stack" novalidate><label class="muted" for="gNom">Nombre de la iglesia</label><input id="gNom" required><label class="muted" for="gCiu">Ciudad</label><input id="gCiu">${ERR("gErr")}<div class="row"><button class="btn" id="gBtn">Registrar y pagar ${n} cupos</button><button type="button" id="gNo">Cancelar</button></div></form>`,()=>{
     $("#gNo").onclick=cerrarM;$("#fIgl").onsubmit=async ev=>{ev.preventDefault();const fin=ocupado($("#gBtn"));try{await rpc("iglesia_crear",{p_nombre:$("#gNom").value,p_ciudad:$("#gCiu").value});await cargar();cerrarM();vista();pagar("cupos",n)}catch(x){err("gErr",x.message)}finally{fin()}}})};
-  on("#iUni",()=>unirse($("#iCod").value,"iUErr"));
+  on("#iUni",()=>unirse($("#iCod").value,"iUErr"));on("#ebIng2",()=>cuenta("ingresar"));
   on("#iSal",()=>modal(`<h3>Salir de los cupos</h3><p>Su cuenta deja de usar el cupo de ${esc(g.nombre)}. Sus notas siguen guardadas.</p><div class="row"><button class="btn" id="sOk">Salir</button><button id="sNo">Cancelar</button></div>`,()=>{$("#sNo").onclick=cerrarM;$("#sOk").onclick=async()=>{try{await rpc("iglesia_salir");cerrarM();await refrescar("Salió de los cupos de la iglesia.")}catch(e){toast(e.message)}}}));
   on("#iCop",()=>{const t=`Hola. Nuestra iglesia ${g.nombre} le regala el Plan Estudio de e-Biblia. 1) Entre a https://e-biblia.skynetgenesis.com 2) Toque «Ingresar» › «Crear cuenta gratis» 3) Escriba el código ${g.codigo}`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Invitación copiada: péguela en el grupo de su iglesia."),()=>modal(`<h3>Copie la invitación</h3><textarea style="width:100%;min-height:120px">${esc(t)}</textarea><div class="row"><button class="btn" id="mx">Listo</button></div>`,()=>$("#mx").onclick=cerrarM))});
   on("#iNue",()=>modal(`<h3>Código nuevo</h3><p>El código actual deja de servir para entrar. Quienes ya están en los cupos siguen igual.</p><div class="row"><button class="btn" id="cOk">Cambiar el código</button><button id="cNo">Cancelar</button></div>`,()=>{$("#cNo").onclick=cerrarM;$("#cOk").onclick=async()=>{try{await rpc("iglesia_codigo_nuevo");cerrarM();await refrescar("Código cambiado.")}catch(e){toast(e.message)}}}));
@@ -604,7 +632,7 @@ const EB=EBC?(()=>{
   if(qs.get("token")){const t=qs.get("token");limpiar();cuenta("nueva",{token:t});return}
   if(qs.get("error")){limpiar();cuenta("recuperar",{vencido:true});return}
   const ref=qs.get("bold-order-id");if(ref)limpiar();
-  if(await haySesion()){await entrar();if(ref||lsG("eb_pago_pend",null))esperarPago(ref||"")}
+  if(await haySesion()){await entrar();if(ref||lsG("eb_pago_pend",null))esperarPago(ref||"");pendientesPlay()}
   else{ses=false;est=null;S.premium=false;pintarBarra();vista();if(ref)verificar(ref)}
   const h=location.hash;if(h=="#sg")cuenta("super");else if(/^#registro/.test(h)&&!ses)cuenta("crear",{codigo:(h.match(/codigo=([\w-]+)/)||[])[1]||""});else if(h=="#ingresar"&&!ses)cuenta("ingresar")}
  window.addEventListener("hashchange",()=>{const h=location.hash;if(h=="#sg")cuenta("super");else if(/^#registro/.test(h)&&!ses)cuenta("crear",{codigo:(h.match(/codigo=([\w-]+)/)||[])[1]||""});else if(h=="#ingresar"&&!ses)cuenta("ingresar")});
@@ -824,7 +852,7 @@ if(window.claude&&claude.use){claude.use("downloads").then(x=>DL=x).catch(()=>{}
 /* plan estudio */
 const GRATIS=["Leer las 4 versiones y compararlas","Buscar en toda la Biblia","Escuchar los capítulos en voz alta, con velocidad y temporizador","Atlas bíblico y mapa de cada capítulo","Línea de tiempo, armonía de los Evangelios y 50 temas bíblicos","Versículo del día e imágenes para compartir","Devocional diario Torre Fuerte"];
 const PAGO=["Diccionario hebreo y griego (Strong) en español y concordancia","159.000 referencias cruzadas","Notas, temas, marcadores y resaltados","Mis estudios y sermones con descarga en PDF","Planes de lectura con su avance","Interlineal hebreo y griego palabra por palabra","Guía del pasaje en PDF","3.100 personajes con genealogía y linaje"];
-const planHTML=()=>`<div class="plan"><p class="muted" style="margin:0">Plan Estudio</p><div class="precio">$9.900</div><p style="margin:2px 0 10px"><b>cada 3 meses</b> por persona · todos los medios de pago</p><ul class="ok">${PAGO.map(x=>`<li>✓ ${x}</li>`).join("")}</ul><p class="muted">Gratis para siempre: ${GRATIS.join(" · ")}.</p></div>`;
+const planHTML=()=>`<div class="plan"><p class="muted" style="margin:0">Plan Estudio</p><div class="precio">${EBPRECIO}</div><p style="margin:2px 0 10px"><b>cada 3 meses</b> por persona · ${EBPLAY?"pago con Google Play":"todos los medios de pago"}</p><ul class="ok">${PAGO.map(x=>`<li>✓ ${x}</li>`).join("")}</ul><p class="muted">Gratis para siempre: ${GRATIS.join(" · ")}.</p></div>`;
 function plan(que){if(S.premium)return true;if(EB){EB.necesita(que);return false}modal(`<h3>Función del Plan Estudio</h3><p>Para usar ${esc(que)} active el Plan Estudio.</p>${planHTML()}<p class="muted" style="margin-top:12px">En la app publicada se paga con Bold (tarjeta, PSE o Nequi) y se activa sola cuando Bold confirma el pago. En esta versión de prueba puede activar la demostración.</p><div class="row"><button class="btn" id="act">Probar el Plan Estudio</button><button id="no">Ahora no</button></div>`,()=>{$("#act").onclick=()=>{S.premium=true;save();cerrarM();vista();toast("Plan Estudio activo (demostración)")};$("#no").onclick=cerrarM});return false}
 const bloqueo=(t,d)=>`<div class="empty"><h3>🔒 ${t}</h3><p>${d}</p></div>${planHTML()}<div class="row" style="margin-top:12px;justify-content:center"><button class="btn" onclick="this.dispatchEvent(new CustomEvent('act',{bubbles:true}))">Probar el Plan Estudio</button></div>`;
 document.addEventListener("act",()=>{if(EB)return EB.necesita();S.premium=true;save();vista();toast("Plan Estudio activo (demostración)")});
@@ -874,7 +902,7 @@ async function pdfEstudio(e){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toa
 /* vista e-Sword */
 let tC="vers",tE="nota";
 const esw=()=>S.esw!==false&&innerWidth>=1100;
-const lockMini=t=>`<div class="empty"><b>🔒 ${t}</b><br>Incluido en el Plan Estudio ($9.900 cada 3 meses).<br><br><button class="btn" onclick="this.dispatchEvent(new CustomEvent('act',{bubbles:true}))">Probar el Plan Estudio</button></div>`;
+const lockMini=t=>`<div class="empty"><b>🔒 ${t}</b><br>Incluido en el Plan Estudio (${EBPRECIO} cada 3 meses).<br><br><button class="btn" onclick="this.dispatchEvent(new CustomEvent('act',{bubbles:true}))">Probar el Plan Estudio</button></div>`;
 function aplicarESW(){const on=esw();$("#leer").classList.toggle("esw",on);const b=$("#besw");b.style.display=innerWidth>=1100?"":"none";b.textContent=on?"▭ Vista sencilla":"▦ Vista e-Sword"}
 function rLib(){const E=$("#eLib");if(!esw())return;const n=D.rv1909[S.b].length;
  E.innerHTML=`<div class="lh">Libros</div>`+LIB.map((l,i)=>(i==0?`<div class="esep">Antiguo Testamento</div>`:i==39?`<div class="esep">Nuevo Testamento</div>`:"")+`<button class="eb${i==S.b?" on":""}" data-b="${i}">${esc(l[0])}</button>`+(i==S.b?`<div class="ecaps">${Array.from({length:n},(_,c)=>`<button data-c="${c}" class="${c==S.c?"on":""}">${c+1}</button>`).join("")}</div>`:"")).join("");
