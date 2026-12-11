@@ -178,6 +178,7 @@ nav.bot{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>/* pago desde el exterior (PayPal): no va en la app de Google Play */(function(){try{var q=new URLSearchParams(location.search);if(/^android-app:\/\/com\.skynetgenesis\.ebiblia/.test(document.referrer)||q.get("src")=="play"||sessionStorage.getItem("eb_play")=="1")return}catch(e){}var s=document.createElement("script");s.src="https://skynetgenesis.com/pago-exterior.js";s.defer=true;document.head.appendChild(s)})();</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" id="tema-oscuro-fuente">
 </head>
 <body>
 <div id="carga"><svg width="64" height="64" viewBox="0 0 200 200"><use href="#logo"/></svg>Abriendo la Biblia…</div>
@@ -1179,5 +1180,113 @@ if("launchQueue" in window&&window.launchQueue)launchQueue.setConsumer(async p=>
 load("rv1909").then(async()=>{pintarVer();try{(await IDB.all()||[]).forEach(registrar);pintarVer()}catch(e){}if(!VER[S.ver])S.ver="rv1909";if(S.par&&!VER[S.par])S.par="";$("#carga").style.display="none";vista();if(EB)EB.iniciar();load("kjv");loadX()}).catch(()=>{$("#carga").textContent="No se pudo abrir la Biblia. Revise su conexión y recargue la página."});
 }
 </script>
+
+<style id="tema-oscuro">
+/* ===== TEMA OSCURO tipo vidrio (10 dic 2026), generado. Para volver al diseño claro, borrar desde aquí hasta FIN TEMA OSCURO. ===== */
+@media screen{
+:root{color-scheme:dark}
+html,body{background:radial-gradient(900px 620px at 18% 4%,rgba(74,155,232,.26),transparent 70%),radial-gradient(900px 700px at 92% 45%,rgba(24,102,176,.20),transparent 70%),#040D1A fixed;color:#E6EEF7}
+body{color:#E6EEF7;background:radial-gradient(900px 620px at 18% 4%,rgba(74,155,232,.26),transparent 70%),radial-gradient(900px 700px at 92% 45%,rgba(24,102,176,.20),transparent 70%),#040D1A fixed}
+h1{color:#8FCBFF}
+a{color:#8FCBFF}
+input,select,textarea,button{color:#E6EEF7}
+input,select,textarea{background:rgba(255,255,255,.045);border-color:rgba(74,155,232,.24);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+input[type=checkbox]{background:rgba(255,255,255,.045);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+button{border-color:rgba(74,155,232,.24);background:rgba(255,255,255,.045);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.btn2{background:rgba(74,155,232,.12);border-color:rgba(74,155,232,.24);color:#8FCBFF}
+h1,h2,h3{color:#8FCBFF}
+.muted{color:#A9BACB}
+header{background:rgba(8,22,40,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.brand b{color:#8FCBFF}
+.brand small{color:#A9BACB}
+nav button{color:#A9BACB}
+nav button.on{background:rgba(14,34,60,.94);color:#8FCBFF;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card{background:rgba(255,255,255,.045);border-color:rgba(74,155,232,.24);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.seg{border-color:rgba(74,155,232,.24);background:rgba(255,255,255,.045);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.cols .colh{color:#A9BACB;border-bottom-color:rgba(74,155,232,.24)}
+.v:hover{background:rgba(74,155,232,.12)}
+.v.sel{background:rgba(74,155,232,.12)}
+.v sup{color:#8FCBFF}
+.v .mk{color:#8FCBFF}
+.h1{background:rgba(74,155,232,.12)}
+.h2{background:rgba(74,155,232,.12)}
+.h3{background:rgba(74,155,232,.12)}
+.h4{background:rgba(74,155,232,.12)}
+.h5{background:rgba(74,155,232,.12)}
+.w:hover{background:rgba(74,155,232,.12)}
+.sn{color:#8FCBFF}
+#leer.esw #eBib{background:rgba(255,255,255,.045);border-color:rgba(74,155,232,.24);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#leer.esw #eBib .tools{background:rgba(74,155,232,.12);border-bottom-color:rgba(74,155,232,.24)}
+.etabs{background:rgba(74,155,232,.12);border-bottom-color:rgba(74,155,232,.24)}
+.etabs b{color:#8FCBFF}
+.etabs button{color:#A9BACB}
+.etabs button.on{background:rgba(255,255,255,.045);border-color:rgba(74,155,232,.24);color:#8FCBFF;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.lh{background:rgba(74,155,232,.12);color:#8FCBFF;border-bottom-color:rgba(74,155,232,.24)}
+.eb{color:#E6EEF7}
+.eb:hover{background:rgba(74,155,232,.12)}
+.ecaps{background:rgba(74,155,232,.12)}
+.ecaps button{border-color:rgba(74,155,232,.24);background:rgba(255,255,255,.045);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.esep{color:#A9BACB}
+.ay{border-top-color:rgba(74,155,232,.24)}
+.ay summary{color:#8FCBFF}
+.mgrid button{border-color:rgba(74,155,232,.24);background:rgba(255,255,255,.045);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.tabs{border-bottom-color:rgba(74,155,232,.24);background:rgba(8,22,40,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.tabs button{color:#A9BACB}
+.tabs button.on{color:#8FCBFF}
+.cmp{border-left-color:rgba(74,155,232,.24)}
+.cmp b{color:#8FCBFF}
+.xr{border-bottom-color:rgba(74,155,232,.24)}
+.xr b{color:#8FCBFF}
+.xr:hover{background:rgba(74,155,232,.12)}
+.chip{background:rgba(74,155,232,.12);color:#8FCBFF}
+.ent .lem{color:#E6EEF7}
+.empty{color:#A9BACB}
+.res{border-bottom-color:rgba(74,155,232,.24)}
+.res:hover{background:rgba(74,155,232,.12)}
+.res b{color:#8FCBFF}
+mark{background:rgba(74,155,232,.12)}
+.item{border-bottom-color:rgba(74,155,232,.24)}
+.item:hover{background:rgba(74,155,232,.12)}
+.item.on{background:rgba(74,155,232,.12)}
+.bar{background:rgba(74,155,232,.12)}
+.day{border-bottom-color:rgba(74,155,232,.24)}
+.day a{color:#8FCBFF}
+.kpi{background:rgba(255,255,255,.045);border-color:rgba(74,155,232,.24);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.kpi b{color:#8FCBFF}
+.mcerrar{background:rgba(74,155,232,.12);color:#8FCBFF}
+.il{background:rgba(74,155,232,.12)}
+.iw{background:rgba(255,255,255,.045);border-color:rgba(74,155,232,.24);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.iw .o{color:#8FCBFF}
+.iw .t{color:#A9BACB}
+.iw .g{color:#E6EEF7}
+.iw .n{color:#8FCBFF}
+.mapa{background:rgba(74,155,232,.12);border-color:rgba(74,155,232,.24)}
+.lugar{border-bottom-color:rgba(74,155,232,.24)}
+.lugar:hover{background:rgba(74,155,232,.12)}
+.per{border-color:rgba(74,155,232,.24);background:rgba(255,255,255,.045);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.per b{color:#8FCBFF}
+.lnk{color:#8FCBFF}
+footer{color:#A9BACB;border-top-color:rgba(74,155,232,.24)}
+footer a{color:#8FCBFF}
+#carga{background:rgba(255,255,255,.045);color:#8FCBFF;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.lock{background:rgba(255,255,255,.045);color:#CAB48C;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.plan{background:rgba(255,255,255,.045);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.precio{color:#8FCBFF}
+.links a{border-color:rgba(74,155,232,.24);color:#E6EEF7;background:rgba(255,255,255,.045);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.links a:hover{background:rgba(74,155,232,.12)}
+.links small{color:#A9BACB}
+.v.lee{background:rgba(74,155,232,.12)}
+nav.bot{background:rgba(8,22,40,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+h2{color:#8FCBFF}
+input,select,textarea{background-color:rgba(255,255,255,.06);color:#E6EEF7;border-color:rgba(74,155,232,.24)}
+input::placeholder,textarea::placeholder{color:#7F93A8}
+select option{background:#0A1A30;color:#E6EEF7}
+h1,h2,h3{letter-spacing:-.3px}
+[style*="background:#fff"],[style*="background: #fff"],[style*="background:white"],[style*="background-color:#fff"],[style*="background:#FFF"],[style*="background:#ffffff"],[style*="background:#F4F8FB"],[style*="background:#f4f8fb"]{background:rgba(255,255,255,.045)!important}
+[style*="color:#1C2B39"],[style*="color:#1c2b39"],[style*="color:#333"],[style*="color:#222"],[style*="color:#000"]{color:#E6EEF7!important}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#040D1A}::-webkit-scrollbar-thumb{background:rgba(74,155,232,.35);border-radius:8px}
+}
+/* ===== FIN TEMA OSCURO ===== */
+</style>
 </body>
 </html>
