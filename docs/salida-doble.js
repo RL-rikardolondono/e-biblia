@@ -1,4 +1,6 @@
-/* SkyNet Genesis · Salir de la app solo con DOBLE toque de «atrás» (18 dic 2026)
+/* SkyNet Genesis · Salir de la app solo con DOBLE toque de «atrás» (18 dic 2026, v2)
+   v2: Chrome en Android SALTA las marcas del historial puestas sin que la persona haya tocado la pantalla.
+   Por eso la protección se arma (y se vuelve a armar tras el aviso) en el primer toque o tecla de la persona.
    Igual en todas las apps. El primer «atrás» en la pantalla principal muestra
    «Toque atrás otra vez para salir»; solo un segundo «atrás» antes de 2,5 s cierra la app.
    Si la app ya usa el historial para cerrar ventanas o volver, eso sigue igual. */
@@ -26,19 +28,19 @@
     d.textContent = txt; d.style.opacity = '1';
     clearTimeout(d._t); d._t = setTimeout(function () { d.style.opacity = '0'; }, ESPERA - 300);
   }
-  var reponer = null;
+  var avisoHasta = 0;
   function ponerGuarda() { if (esBase()) H.pushState(conMarca(null, GUARDA), ''); }
+  // Se arma con un toque o una tecla de la persona (si no, Chrome salta la marca y la app se cierra con un solo «atrás»)
+  function alTocar() { if (esBase() && Date.now() > avisoHasta) ponerGuarda(); }
+  ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(function (ev) { window.addEventListener(ev, alTocar, true); });
   function iniciar() {
     if (!(H.state && (H.state[MARCA] || H.state[GUARDA]))) rep(conMarca(H.state, MARCA), '');
-    ponerGuarda();
   }
   window.addEventListener('popstate', function () {
     if (!esBase()) return;            // la app está cerrando una ventana o volviendo: no se toca
-    if (reponer) return;              // ya se avisó: el siguiente «atrás» cierra la app
+    if (Date.now() < avisoHasta) return;  // ya se avisó: el siguiente «atrás» cierra la app
     avisar('Toque «atrás» otra vez para salir');
-    reponer = setTimeout(function () { reponer = null; ponerGuarda(); }, ESPERA);
+    avisoHasta = Date.now() + ESPERA; // pasado ese tiempo, el siguiente toque en la pantalla vuelve a proteger
   });
-  // Al volver a la app (por ejemplo desde otra app del teléfono) se vuelve a proteger
-  window.addEventListener('pageshow', function () { if (esBase() && !reponer) ponerGuarda(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
