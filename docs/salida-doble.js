@@ -1,6 +1,8 @@
-/* SkyNet Genesis · Salir de la app solo con DOBLE toque de «atrás» (18 dic 2026, v2)
+/* SkyNet Genesis · Salir de la app solo con DOBLE toque de «atrás» (18 dic 2026, v3)
    v2: Chrome en Android SALTA las marcas del historial puestas sin que la persona haya tocado la pantalla.
    Por eso la protección se arma (y se vuelve a armar tras el aviso) en el primer toque o tecla de la persona.
+   v3: se arma un momento después del toque y solo si la app no abrió una pantalla con ese mismo toque (un toque solo
+   le sirve a Chrome para UNA marca); y si «atrás» cerró una pantalla de la app, no se muestra el aviso.
    Igual en todas las apps. El primer «atrás» en la pantalla principal muestra
    «Toque atrás otra vez para salir»; solo un segundo «atrás» antes de 2,5 s cierra la app.
    Si la app ya usa el historial para cerrar ventanas o volver, eso sigue igual. */
@@ -15,7 +17,7 @@
   var esBase = function () { return !!(H.state && H.state[MARCA]); };
   // Si la app reemplaza el estado de la entrada base, la marca se conserva
   var rep = H.replaceState.bind(H);
-  H.replaceState = function (st, t, u) { return esBase() ? rep(conMarca(st, MARCA), t, u) : rep(st, t, u); };
+  H.replaceState = function (st, t, u) { var r = esBase() ? rep(conMarca(st, MARCA), t, u) : rep(st, t, u); estado = H.state; return r; };
   function avisar(txt) {
     var d = document.getElementById('sgSalidaAviso');
     if (!d) {
@@ -28,16 +30,25 @@
     d.textContent = txt; d.style.opacity = '1';
     clearTimeout(d._t); d._t = setTimeout(function () { d.style.opacity = '0'; }, ESPERA - 300);
   }
-  var avisoHasta = 0;
+  var avisoHasta = 0, estado = null, tArmar = null;
+  var push = H.pushState.bind(H);
+  H.pushState = function (st, t, u) { var r = push(st, t, u); estado = H.state; return r; };
   function ponerGuarda() { if (esBase()) H.pushState(conMarca(null, GUARDA), ''); }
-  // Se arma con un toque o una tecla de la persona (si no, Chrome salta la marca y la app se cierra con un solo «atrás»)
-  function alTocar() { if (esBase() && Date.now() > avisoHasta) ponerGuarda(); }
+  // Se arma con un toque o una tecla de la persona (si no, Chrome salta la marca y la app se cierra con un solo «atrás»).
+  // Se espera un momento: si con ese toque la app abrió una pantalla (y puso su propia marca), esa marca ya protege.
+  function alTocar() {
+    if (!esBase() || Date.now() <= avisoHasta || tArmar) return;
+    tArmar = setTimeout(function () { tArmar = null; if (esBase() && Date.now() > avisoHasta) ponerGuarda(); }, 350);
+  }
   ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(function (ev) { window.addEventListener(ev, alTocar, true); });
   function iniciar() {
     if (!(H.state && (H.state[MARCA] || H.state[GUARDA]))) rep(conMarca(H.state, MARCA), '');
+    estado = H.state;
   }
   window.addEventListener('popstate', function () {
+    var antes = estado; estado = H.state;
     if (!esBase()) return;            // la app está cerrando una ventana o volviendo: no se toca
+    if (antes && !antes[GUARDA]) return; // «atrás» cerró una pantalla de la app: sin aviso; el próximo toque vuelve a proteger
     if (Date.now() < avisoHasta) return;  // ya se avisó: el siguiente «atrás» cierra la app
     avisar('Toque «atrás» otra vez para salir');
     avisoHasta = Date.now() + ESPERA; // pasado ese tiempo, el siguiente toque en la pantalla vuelve a proteger
