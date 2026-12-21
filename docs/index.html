@@ -262,7 +262,7 @@ nav.bot{display:none}
 <nav class="bot" id="navb"></nav>
 <footer>
  <p id="sgacc" style="margin:0 0 6px"></p>
- <p><b>e-Biblia</b> es una aplicación de <b>SkyNet Genesis</b> · contacto@skynetgenesis.com · WhatsApp <a href="https://wa.me/573044375758">304 437 5758</a></p>
+ <p><b>e-Biblia</b> es una aplicación de <b>SkyNet Genesis</b> · soporte@skynetgenesis.com · WhatsApp <a href="https://wa.me/573044375758">304 437 5758</a></p>
  <p>Textos de dominio público: Reina-Valera 1909, Reina-Valera 1865, King James (1769) y Berean Standard Bible. Diccionario Strong: Open Scriptures (CC BY-SA). Interlineal, léxicos y personajes: <a href="https://STEPBible.github.io/STEPBible-Data">STEPBible.org / Tyndale House</a> (CC BY 4.0). Ubicaciones de lugares: OpenBible.info (CC BY 4.0); mapa base: Natural Earth. Referencias cruzadas: OpenBible.info (CC BY).</p>
 </footer>
 <div id="toast" role="status"></div>
@@ -412,7 +412,7 @@ const EB=EBC?(()=>{
  const TERM=`<details style="margin-top:8px"><summary class="muted" style="cursor:pointer">Términos de uso y tratamiento de datos</summary><div class="muted" style="font-size:13px">
   <p>e-Biblia es una aplicación de SkyNet Genesis. Con su cuenta guardamos su nombre, su correo y lo que usted escribe en la app (notas, resaltados, marcadores, estudios, diario y avance de planes) para mostrárselo en todos sus equipos.</p>
   <p>Sus datos no se venden ni se entregan a terceros, salvo orden escrita de autoridad competente (Ley 1581 de 2012). Puede descargar una copia o borrar su cuenta cuando quiera desde «Mi cuenta». Los pagos los procesa Bold: e-Biblia no ve ni guarda los datos de su tarjeta o de su banco.</p>
-  <p>El Plan Estudio dura 3 meses desde cada pago y no se renueva solo. Si no renueva, sigue con la versión gratis y conserva sus notas. Contacto: contacto@skynetgenesis.com · WhatsApp 304 437 5758.</p></div></details>`;
+  <p>El Plan Estudio dura 3 meses desde cada pago y no se renueva solo. Si no renueva, sigue con la versión gratis y conserva sus notas. Contacto: soporte@skynetgenesis.com · WhatsApp 304 437 5758.</p></div></details>`;
  function cuenta(modo,extra){extra=extra||{};
   if(modo=="ingresar"||modo=="super"){const sup=modo=="super";
    modal(`<h3>${sup?"Acceso SkyNet Genesis":"Ingresar a e-Biblia"}</h3>${sup?`<p class="muted">Solo para el Superadministrador.</p>`:`<p class="muted">${esc(extra.motivo||"Entre con su correo para usar el Plan Estudio y tener sus notas en todos sus equipos.")}</p>`}
@@ -898,7 +898,7 @@ async function pdfEstudio(e){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toa
  d.setTextColor(30,58,95);d.setFont("helvetica","bold");d.setFontSize(20);d.splitTextToSize(e.t,W-2*M).forEach(l=>{d.text(l,M,y);y+=9});y+=2;
  d.setFont("helvetica","normal");d.setTextColor(31,41,55);d.setFontSize(12);
  (e.body||"").split("\n").forEach(par=>{const ls=par?d.splitTextToSize(par,W-2*M):[""];ls.forEach(l=>{if(y>255){pie();d.addPage();y=24}d.text(l,M,y);y+=6})});pie();
- function pie(){d.setFontSize(9);d.setTextColor(93,107,120);d.text("Hecho con e-Biblia de SkyNet Genesis · contacto@skynetgenesis.com · WhatsApp 304 437 5758",M,270);d.setFontSize(12);d.setTextColor(31,41,55)}
+ function pie(){d.setFontSize(9);d.setTextColor(93,107,120);d.text("Hecho con e-Biblia de SkyNet Genesis · soporte@skynetgenesis.com · WhatsApp 304 437 5758",M,270);d.setFontSize(12);d.setTextColor(31,41,55)}
  const bl=d.output("blob");if(!DL){toast("La descarga se activa en la app publicada");return}
  try{await DL.save({filename:(e.t||"estudio").replace(/[^\wáéíóúñ]+/gi,"-")+".pdf",data:bl});toast("PDF descargado")}catch(x){toast("No se descargó el PDF")}}
 /* vista e-Sword */
