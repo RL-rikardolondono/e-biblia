@@ -8,12 +8,12 @@ create table if not exists eb.beneficio_llave(prefijo text primary key, llave te
 create table if not exists eb.beneficio_canje(codigo text primary key, user_id text not null, meses int, creado timestamptz not null default now());
 
 create or replace function public.canjear_beneficio(p_codigo text) returns jsonb language plpgsql volatile security definer set search_path = pg_catalog, public, pg_temp as $$
-declare u eb.usuarios := priv.yo(); v text := upper(regexp_replace(coalesce(p_codigo, ''), '\s', '', 'g')); m text[]; k eb.beneficio_llave; c eb.beneficio_canje; h date; n int;
+declare u eb.usuarios := priv.yo(); v text := upper(regexp_replace(coalesce(p_codigo, ''), '\s', '', 'g')); m text[]; k eb.beneficio_llave; c eb.beneficio_canje; h date; nint int;
 begin
   perform priv.chequear();
   if u.user_id is null then raise exception 'Complete su registro.'; end if;
-  insert into eb.intentos_codigo(user_id, fecha, n) values (u.user_id, priv.hoy(), 1) on conflict (user_id, fecha) do update set n = eb.intentos_codigo.n + 1 returning n into n;
-  if n > 20 then raise exception 'Demasiados intentos hoy. Intente mañana.'; end if;
+  insert into eb.intentos_codigo(user_id, fecha, n) values (u.user_id, priv.hoy(), 1) on conflict (user_id, fecha) do update set n = eb.intentos_codigo.n + 1 returning n into nint;
+  if nint > 20 then raise exception 'Demasiados intentos hoy. Intente mañana.'; end if;
   m := regexp_match(v, '^([A-Z]+[0-9]+)-([A-Z0-9]{6,16})-([0-9A-F]{12})$');
   if m is null then raise exception 'El código no es válido. Cópielo tal como aparece en su portal de egresado.'; end if;
   select * into k from eb.beneficio_llave where prefijo = m[1];
