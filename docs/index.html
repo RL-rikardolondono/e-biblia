@@ -1093,7 +1093,7 @@ function rtf(s){if(s==null)return"";s=String(s);
  s=s.replace(/\\'([0-9a-f]{2})/gi,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\u(-?\d+)\??/g,(m,n)=>String.fromCharCode(n<0?+n+65536:+n));
  s=s.replace(/\{[^{}]*\\super[^{}]*\}/g,"").replace(/\\(par|line)d?\b/g,"\n").replace(/\\[a-z]+-?\d* ?/gi,"").replace(/[{}]/g,"").replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"");
  return s.replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n").trim()}
-function registrar(m){if(m.tipo=="biblia"){VER[m.id]=m.abrev;VERL[m.id]=m.nombre+" (importada)";D[m.id]=m.data}MODS.push(m)}
+function registrar(m){if(m.tipo=="biblia"){VER[m.id]=m.abrev;VERL[m.id]=m.nombre+(String(m.id).startsWith("cat-")?"":" (importada)");D[m.id]=m.data}MODS.push(m)}
 function pintarVer(){$("#segVer").innerHTML=Object.keys(VER).map(v=>`<button data-v="${esc(v)}" title="${esc(VERL[v])}">${esc(VER[v])}</button>`).join("");
  $("#selPar").innerHTML=`<option value="">Sin paralelo</option>`+Object.keys(VER).map(v=>`<option value="${esc(v)}">Paralelo: ${esc(VER[v])}</option>`).join("");
  $("#qv").innerHTML=Object.keys(VER).map(v=>`<option value="${esc(v)}">${esc(VERL[v])}</option>`).join("")}
@@ -1126,7 +1126,7 @@ async function leerModulo(file){const SQL=await cargarSQL();let db;
  db.close();return m}
 function comentariosDe(b,c,v){const B=b+1,C=c+1,V=v+1,out=[];MODS.filter(m=>m.tipo=="comentario").forEach(m=>m.data.forEach(([bk,cb,vb,ce,ve,t])=>{if(bk==B&&(cb<C||cb==C&&vb<=V)&&(ce>C||ce==C&&(ve||vb)>=V)&&t)out.push([m.nombre,t])}));return out}
 function buscarDicc(q){const f=fold(q),out=[];MODS.filter(m=>m.tipo=="diccionario").forEach(m=>m.data.forEach(([t,d])=>{if(out.length<30&&fold(t).includes(f))out.push([m.nombre,t,d])}));return out}
-function modsHTML(){return `<div class="card"><h2>Mis módulos de e-Sword</h2><p>Instale Biblias, comentarios, diccionarios, mapas y libros en formato de e-Sword.</p>
+function modsHTML(){return `<div class="card"><h2>Biblias gratuitas en español actual</h2><p>Instálelas con un clic: quedan en este equipo y funcionan sin internet. Aparecen como una versión más en <b>Leer</b>.</p><div id="catal"><p class="muted">Cargando…</p></div></div><div class="card"><h2>Mis módulos de e-Sword</h2><p>Instale Biblias, comentarios, diccionarios, mapas y libros en formato de e-Sword.</p>
  <div class="per" style="background:var(--s2)" id="ayudaInst"><b style="font-size:17px">Cómo instalar recursos</b>
   <p class="muted" style="margin:4px 0 8px">Toque cada tipo para ver qué archivo sirve y dónde aparece.</p>
   <details class="ay"><summary>📖 Biblias</summary><p>Archivos <b>.bblx</b> o <b>.bbli</b>. Aparecen como una versión más en <b>Leer</b>, junto a RV 1909.</p></details>
@@ -1155,9 +1155,9 @@ async function importarArchivos(files){let ok=0;for(const f0 of files){let lista
  return ok}
 let CAT=null;
 async function rCatalogo(){const E=$("#catal");if(!E)return;try{if(!CAT)CAT=await (await fetch("data/mods/catalogo.json")).json()}catch(e){E.innerHTML=`<p class="muted">No se pudo cargar el catálogo.</p>`;return}
- E.innerHTML=CAT.map(c=>{const ins=MODS.some(m=>m.id=="cat-"+c.id);return `<div class="item"><span><b>${esc(c.nombre)}</b> <span class="chip">${esc(c.idioma)}</span><br><span class="muted">${esc(c.abrev)} · ${c.mb} MB</span></span>${ins?`<span class="chip" style="background:#E8F1FA;color:#13599C">✓ Instalada</span>`:`<button class="btn" data-cat="${c.id}">Instalar</button>`}</div>`}).join("");
- E.querySelectorAll("[data-cat]").forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent="Descargando…";try{const m=await (await fetch("data/mods/"+b.dataset.cat+".json")).json();await IDB.put(m).catch(()=>{});registrar(m);pintarVer();toast(`«${m.nombre}» instalada: ya aparece entre sus versiones`);rMas()}catch(e){b.disabled=false;b.textContent="Instalar";toast("No se pudo instalar; revise su conexión")}})}
-function enlazarMods(){const f=$("#fmod");if(!f)return;f.onchange=async()=>{if(!plan("la importación de módulos de e-Sword")){f.value="";return}
+ E.innerHTML=CAT.map(c=>{const ins=MODS.some(m=>m.id=="cat-"+c.id);return `<div class="item"><span><b>${esc(c.nombre)}</b> <span class="chip">${esc(c.idioma)}</span><br><span class="muted">${esc(c.desc||"")}</span><br><span class="muted" style="font-size:12px">${esc(c.abrev)} · ${c.mb} MB · ${esc(c.licencia||"")}</span></span>${ins?`<span class="chip" style="background:#E8F1FA;color:#13599C">✓ Instalada</span>`:`<button class="btn" data-cat="${c.id}">Instalar</button>`}</div>`}).join("");
+ E.querySelectorAll("[data-cat]").forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent="Descargando…";try{const c=CAT.find(x=>x.id==b.dataset.cat);let m;if(c&&c.partes){let data=[];for(let i=1;i<=c.partes;i++){const r=await fetch("data/mods/"+c.id+"."+i+".json");if(!r.ok)throw new Error("red");data=data.concat(await r.json())}m={id:"cat-"+c.id,nombre:c.nombre,abrev:c.abrev,tipo:"biblia",data,cuenta:c.cuenta,licencia:c.licencia,archivo:"Catálogo e-Biblia"}}else m=await (await fetch("data/mods/"+b.dataset.cat+".json")).json();await IDB.put(m).catch(()=>{});registrar(m);pintarVer();toast(`«${m.nombre}» instalada: ya aparece entre sus versiones`);rMas()}catch(e){b.disabled=false;b.textContent="Instalar";toast("No se pudo instalar; revise su conexión")}})}
+function enlazarMods(){rCatalogo();const f=$("#fmod");if(!f)return;f.onchange=async()=>{if(!plan("la importación de módulos de e-Sword")){f.value="";return}
  await importarArchivos([...f.files]);f.value="";rMas()};
  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const id=b.dataset.del,i=MODS.findIndex(m=>m.id==id);if(i<0)return;const m=MODS[i];MODS.splice(i,1);delete VER[id];delete VERL[id];delete D[id];if(S.ver==id)S.ver="rv1909";if(S.par==id)S.par="";save();await IDB.del(id).catch(()=>{});pintarVer();rMas();toast("Módulo quitado")})}
 /* instalar y predeterminada */
