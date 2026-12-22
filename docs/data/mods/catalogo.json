@@ -1,0 +1,35 @@
+[
+ {
+  "id": "bes",
+  "nombre": "La Biblia en Español Sencillo (2026)",
+  "abrev": "BES",
+  "idioma": "Español",
+  "mb": 3.7,
+  "partes": 2,
+  "licencia": "Dominio público · AudioBiblia.org (Irma Flores)",
+  "desc": "Español sencillo y actual, fácil de entender.",
+  "cuenta": "31102 versículos"
+ },
+ {
+  "id": "pdt",
+  "nombre": "Palabra de Dios para ti (2020)",
+  "abrev": "PDT",
+  "idioma": "Español",
+  "mb": 3.7,
+  "partes": 2,
+  "licencia": "CC BY 4.0 · © 2020 Asociación Bíblica Latinoamericana",
+  "desc": "Traducción fiel en español actual de Sudamérica.",
+  "cuenta": "31081 versículos"
+ },
+ {
+  "id": "onbv",
+  "nombre": "Biblica® Open Nueva Biblia Viva (2008)",
+  "abrev": "NBV",
+  "idioma": "Español",
+  "mb": 4.0,
+  "partes": 2,
+  "licencia": "CC BY-SA 4.0 · © 2006, 2008 Biblica, Inc. «Biblica» es una marca registrada en la oficina de Patentes y Marcas de los Estados Unidos por Biblica, Inc. Usado con permiso. La obra original está disponible gratis en www.biblica.com y open.bible.",
+  "desc": "Paráfrasis en lenguaje de hoy (algunos versículos van unidos).",
+  "cuenta": "29102 versículos"
+ }
+]
