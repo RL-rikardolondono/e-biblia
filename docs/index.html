@@ -379,7 +379,8 @@ const EB=EBC?(()=>{
   rpc("entrada").catch(()=>{});
   await bajarDatos();vista();
   const nv=(s.avisos||[]).filter(a=>!a.leido);if(nv.length){toast(nv[0].txt);rpc("avisos_leidos").catch(()=>{})}}
- async function cerrarSesion(){try{await subirAhora()}catch(e){}await salir();ses=false;est=null;adm=null;lsS("eb_est",null);lsS("eb_sync",null);S.premium=false;pintarBarra();vista();toast("Sesión cerrada. Sus notas siguen guardadas en su cuenta.")}
+ function limpiarLocal(){KEYS.forEach(k=>S[k]=null);ponerDatos({});lsS("eb_cambios",0);lsS("eb_owner",null)}
+ async function cerrarSesion(){let ok=null;try{ok=await subirAhora()}catch(e){ok=false}if(ok===false&&!confirm("Hay cambios que todavía no se subieron a la nube. Si cierra la sesión se perderán en este equipo. ¿Cerrar de todas formas?"))return;await salir();limpiarLocal();ses=false;est=null;adm=null;lsS("eb_est",null);lsS("eb_sync",null);S.premium=false;pintarBarra();vista();toast("Sesión cerrada. Sus notas siguen guardadas en su cuenta.")}
 
  /* ---------- notas, resaltados, marcadores, temas, estudios, diario y planes en la nube ---------- */
  const KEYS=["hl","notes","bm","tags","est","plan","diario"];
@@ -392,20 +393,21 @@ const EB=EBC?(()=>{
  function ponerDatos(d){KEYS.forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});S.hl=S.hl||{};S.notes=S.notes||{};S.bm=S.bm||[];S.tags=S.tags||{};S.est=S.est||[];S.diario=S.diario||{};guardarLocal()}
  const guardarLocal=()=>{try{localStorage.setItem("biblia-ia-v1",JSON.stringify(S))}catch(e){}};
  async function bajarDatos(){if(!est||!est.registrado||est.superadmin)return;const sy=lsG("eb_sync",null);
-  if(sy&&sy.u==est.yo.id&&sy.v==est.datosV&&!sy.dirty)return;
+  const pend0=(lsG("eb_cambios",0)||0)>0;if(sy&&sy.u==est.yo.id&&sy.v==est.datosV&&!sy.dirty&&!pend0)return;
   let r;try{r=await rpc("datos_traer")}catch(e){return}
   const loc=misDatos(),serv=r.datos||{};
-  if(!sy||sy.u!=est.yo.id){/* primer ingreso en este equipo: se suman los dos lados */ponerDatos(mezclar(serv,loc));lsS("eb_sync",{u:est.yo.id,v:r.v,dirty:true});programar(500)}
-  else if(sy.dirty){ponerDatos(mezclar(loc,serv));lsS("eb_sync",{u:est.yo.id,v:r.v,dirty:true});programar(500)}
+  const due=lsG("eb_owner",null);
+  if(!sy||sy.u!=est.yo.id){/* primer ingreso en este equipo: se suman los dos lados solo si los datos locales son de esta misma persona */if(due&&due!=est.yo.id){KEYS.forEach(k=>S[k]=null);ponerDatos(serv);lsS("eb_cambios",0)}else ponerDatos(mezclar(serv,loc));lsS("eb_owner",est.yo.id);lsS("eb_sync",{u:est.yo.id,v:r.v,dirty:true});programar(500)}
+  else if(sy.dirty||pend0){ponerDatos(mezclar(loc,serv));lsS("eb_sync",{u:est.yo.id,v:r.v,dirty:true});programar(500)}
   else{ponerDatos(serv);lsS("eb_sync",{u:est.yo.id,v:r.v,dirty:false})}}
  function programar(ms){clearTimeout(pushT);pushT=setTimeout(()=>subirAhora().catch(()=>{}),ms||4000)}
- async function subirAhora(){if(!ses||!est||!est.registrado||est.superadmin||enviando)return;const sy=lsG("eb_sync",null);if(!sy||!sy.dirty||sy.u!=est.yo.id)return;
-  enviando=true;try{let r=await rpc("datos_guardar",{p_datos:misDatos(),p_v:sy.v});
+ async function subirAhora(){if(!ses||!est||!est.registrado||est.superadmin||enviando)return null;const sy=lsG("eb_sync",null);if(!sy||sy.u!=est.yo.id||!(sy.dirty||(lsG("eb_cambios",0)||0)>0))return true;
+  const n0=lsG("eb_cambios",0)||0;enviando=true;try{let r=await rpc("datos_guardar",{p_datos:misDatos(),p_v:sy.v});
    if(r&&r.conflicto){ponerDatos(mezclar(misDatos(),r.datos||{}));r=await rpc("datos_guardar",{p_datos:misDatos(),p_v:r.v})}
-   if(r&&r.ok){lsS("eb_sync",{u:est.yo.id,v:r.v,dirty:false,t:Date.now()});const e=$("#ebSync");if(e)e.textContent="✓ Guardado en la nube"}}
-  catch(e){const x=$("#ebSync");if(x)x.textContent="Sin conexión: se guardará en la nube al volver el internet."}finally{enviando=false}}
- function cambio(){if(!ses||!est||!est.registrado||est.superadmin)return;const sy=lsG("eb_sync",{u:est.yo.id,v:est.datosV||0});sy.dirty=true;sy.u=est.yo.id;lsS("eb_sync",sy);programar()}
- window.addEventListener("online",()=>programar(800));
+   if(r&&r.ok){const n1=lsG("eb_cambios",0)||0,sigue=n1>n0;lsS("eb_cambios",sigue?n1-n0:0);lsS("eb_owner",est.yo.id);lsS("eb_sync",{u:est.yo.id,v:r.v,dirty:sigue,t:Date.now()});const e=$("#ebSync");if(e)e.textContent="✓ Guardado en la nube";if(sigue)programar(500);return true}return false}
+  catch(e){const m=limpia(e.message||""),off=/conexi/i.test(m)||!navigator.onLine;const x=$("#ebSync");if(x)x.textContent=off?"Sin conexión: se guardará en la nube al volver el internet.":m;if(!off)toast(m);return false}finally{enviando=false}}
+ function cambio(){lsS("eb_cambios",(lsG("eb_cambios",0)||0)+1);if(!ses||!est||!est.registrado||est.superadmin)return;const sy=lsG("eb_sync",{u:est.yo.id,v:est.datosV||0});sy.dirty=true;sy.u=est.yo.id;lsS("eb_sync",sy);programar()}
+ window.addEventListener("online",async()=>{try{if(!ses&&await haySesion())await entrar()}catch(e){}programar(800)});
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")subirAhora().catch(()=>{})});
 
  /* ---------- ventanas de cuenta ---------- */
@@ -514,13 +516,13 @@ const EB=EBC?(()=>{
    <p class="muted">Pague con tarjeta débito o crédito, PSE, Nequi o llave Bre-B. Se activa solo cuando el pago queda aprobado.</p><div class="row"><button class="btn" id="pOk">Pagar ${peso(p.total)}</button><button id="pNo">Cancelar</button></div>`,()=>{
    $("#pNo").onclick=cerrarM;$("#pOk").onclick=e=>{abrirBold(p,e.target).then(()=>cerrarM())}})}
  async function verificar(ref){if(!ref)return false;try{const r=await fetch("https://skynetgenesis.com/bold-verificar.php?ref="+encodeURIComponent(ref)+"&app="+APP,{cache:"no-store"});return r.ok}catch(e){return false}}
- async function esperarPago(refQs){const pend=lsG("eb_pago_pend",null),ref=refQs||(pend&&pend.orden)||"";if(!pend){verificar(ref);return}
+ async function esperarPago(refQs){let pend=lsG("eb_pago_pend",null);if(pend&&Date.now()-(pend.t||0)>3*864e5){lsS("eb_pago_pend",null);pend=null}const ref=refQs||(pend&&pend.orden)||"";if(!pend){if(ref)verificar(ref);return}
   toast("Estamos confirmando su pago…");let reg=false;
   for(let i=0;i<12;i++){if(!reg&&i%2==0)reg=await verificar(ref);await new Promise(r=>setTimeout(r,5000));let s;try{s=await cargar()}catch(e){continue}
    if(s.superadmin){lsS("eb_pago_pend",null);toast("Pago de prueba enviado. Revise los avisos en unos minutos.");vista();return}
    const pd=(s.pedidosPendientes||[]).find(x=>x.id==pend.pedido);
    if(pd&&pd.estado=="revisar"){lsS("eb_pago_pend",null);vista();toast("Recibimos su pago y lo estamos revisando. Le avisaremos pronto; si tiene dudas, escríbanos por WhatsApp.");return}
-   if(!pd){lsS("eb_pago_pend",null);vista();modal(`<h3>¡Pago aprobado!</h3><p>${s.acceso&&s.acceso.premium?`Su Plan Estudio está activo hasta el <b>${fecha(s.acceso.hasta)}</b>.`:"Su pago quedó registrado."}</p>${s.iglesia&&s.iglesia.admin?`<p>${esc(s.iglesia.nombre)}: ${s.iglesia.cupos} cupos hasta el ${fecha(s.iglesia.pagadoHasta)}. Comparta el código <b>${esc(s.iglesia.codigo)}</b> con su congregación.</p>`:""}<div class="row"><button class="btn" id="mx">Continuar</button></div>`,()=>$("#mx").onclick=cerrarM);return}}
+   if(!pd){lsS("eb_pago_pend",null);vista();const dia=new Date(pend.t-5*36e5).toISOString().slice(0,10),pagado=(s.pagos||[]).some(x=>(pend.orden&&x.ref==pend.orden)||String(x.fecha||"").slice(0,10)>=dia);if(!pagado)return toast("No encontramos un pago aprobado para ese pedido. Si ya pagó, escríbanos por WhatsApp.");modal(`<h3>¡Pago aprobado!</h3><p>${s.acceso&&s.acceso.premium?`Su Plan Estudio está activo hasta el <b>${fecha(s.acceso.hasta)}</b>.`:"Su pago quedó registrado."}</p>${s.iglesia&&s.iglesia.admin?`<p>${esc(s.iglesia.nombre)}: ${s.iglesia.cupos} cupos hasta el ${fecha(s.iglesia.pagadoHasta)}. Comparta el código <b>${esc(s.iglesia.codigo)}</b> con su congregación.</p>`:""}<div class="row"><button class="btn" id="mx">Continuar</button></div>`,()=>$("#mx").onclick=cerrarM);return}}
   toast(reg?"Su pago ya quedó registrado. Se activará en los próximos minutos: recargue la página entonces.":"Aún no recibimos la confirmación. Si ya pagó, se activará en unos minutos; si no, puede intentarlo de nuevo.")}
 
  /* ---------- franja del inicio (invitación a usar el Plan Estudio) ---------- */
@@ -577,7 +579,7 @@ const EB=EBC?(()=>{
   on("#ebNomG",async()=>{try{await rpc("perfil_guardar",{p_nombre:$("#ebNom").value});await refrescar("Nombre guardado.")}catch(e){toast(e.message)}});
   on("#ebClave",cambiarClave);on("#ebCopia",()=>{const b=new Blob([JSON.stringify({app:"e-Biblia",cuenta:est.yo,datos:misDatos(),fecha:new Date().toISOString()},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="e-biblia-mis-datos.json";a.click();toast("Se descargó la copia de sus datos.")});
   on("#ebBorrar",()=>modal(`<h3>Borrar mi cuenta</h3><p>Se borran para siempre su perfil, sus notas, resaltados, estudios y avisos guardados en la nube. Los pagos ya hechos no se devuelven.</p><p class="muted">Escriba <b>BORRAR</b> para confirmar.</p><input id="bConf" style="width:100%">${ERR("bErr")}<div class="row" style="margin-top:10px"><button class="btn" id="bOk" style="background:#9B1C1C;border-color:#9B1C1C">Borrar para siempre</button><button id="bNo">Cancelar</button></div>`,()=>{
-   $("#bNo").onclick=cerrarM;$("#bOk").onclick=async()=>{if($("#bConf").value.trim().toUpperCase()!="BORRAR")return err("bErr","Escriba BORRAR para confirmar.");try{await rpc("borrar_mi_cuenta");cerrarM();lsS("eb_sync",null);await salir();ses=false;est=null;S.premium=false;pintarBarra();vista();toast("Su cuenta y sus datos fueron borrados.")}catch(e){err("bErr",e.message)}}}));
+   $("#bNo").onclick=cerrarM;$("#bOk").onclick=async()=>{if($("#bConf").value.trim().toUpperCase()!="BORRAR")return err("bErr","Escriba BORRAR para confirmar.");try{await rpc("borrar_mi_cuenta");cerrarM();lsS("eb_sync",null);limpiarLocal();await salir();ses=false;est=null;S.premium=false;pintarBarra();vista();toast("Su cuenta y sus datos fueron borrados.")}catch(e){err("bErr",e.message)}}}));
   const g=est&&est.iglesia;
   if($("#pedirc"))$("#pedirc").onclick=e=>{const n=Math.max(5,parseInt($("#cupos").value)||5);
    if(!ses||!est||!est.registrado)return cuenta("crear",{motivo:"Cree su cuenta para registrar su iglesia y pagar los cupos.",luego:()=>{location.hash="mas"}});
@@ -618,9 +620,9 @@ const EB=EBC?(()=>{
   on("#sSal",cerrarSesion);on("#sLei",async()=>{await rpc("avisos_leidos").catch(()=>{});await refrescar()});
   on("#sPrue",async e=>{try{const p=await rpc("adm_pago_prueba");abrirBold(p,e.target)}catch(x){toast(x.message)}});
   $("#sBus").onchange=e=>{lsS("eb_admq",e.target.value);rSuper(V)};
-  on("#sCsv",()=>{const c=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`,rows=[["Nombre","Correo","Plan","Hasta","Iglesia","Creada","Último ingreso","Bloqueada"]].concat(a.usuarios.map(u=>[u.nombre,u.correo,u.acceso.premium?u.acceso.via:"gratis",u.acceso.hasta||"",u.iglesia||"",u.creado,u.ultimo||"",u.bloqueado||""]));
+  on("#sCsv",()=>{const c=v=>{let t=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(t))t="'"+t;return `"${t.replace(/"/g,'""')}"`},rows=[["Nombre","Correo","Plan","Hasta","Iglesia","Creada","Último ingreso","Bloqueada"]].concat(a.usuarios.map(u=>[u.nombre,u.correo,u.acceso.premium?u.acceso.via:"gratis",u.acceso.hasta||"",u.iglesia||"",u.creado,u.ultimo||"",u.bloqueado||""]));
    const b=new Blob(["﻿"+rows.map(r=>r.map(c).join(";")).join("\n")],{type:"text/csv"}),x=document.createElement("a");x.href=URL.createObjectURL(b);x.download="e-biblia-cuentas.csv";x.click();toast("Se descargó el archivo de cuentas.")});
-  const motivo=(tit,f)=>modal(`<h3>${tit}</h3><label class="muted" for="mMot">Motivo (obligatorio)</label><input id="mMot" style="width:100%">${ERR("mErr")}<div class="row" style="margin-top:10px"><button class="btn" id="mOk">Confirmar</button><button id="mNo">Cancelar</button></div>`,()=>{$("#mNo").onclick=cerrarM;$("#mOk").onclick=async()=>{const m=$("#mMot").value.trim();if(m.length<5)return err("mErr","Escriba el motivo.");try{await f(m);cerrarM();rSuper(V);toast("Hecho.")}catch(e){err("mErr",e.message)}}});
+  const motivo=(tit,f)=>modal(`<h3>${esc(tit)}</h3><label class="muted" for="mMot">Motivo (obligatorio)</label><input id="mMot" style="width:100%">${ERR("mErr")}<div class="row" style="margin-top:10px"><button class="btn" id="mOk">Confirmar</button><button id="mNo">Cancelar</button></div>`,()=>{$("#mNo").onclick=cerrarM;$("#mOk").onclick=async()=>{const m=$("#mMot").value.trim();if(m.length<5)return err("mErr","Escriba el motivo.");try{await f(m);cerrarM();rSuper(V);toast("Hecho.")}catch(e){err("mErr",e.message)}}});
   $$("[data-blo]").forEach(b=>b.onclick=()=>motivo("Bloquear "+b.dataset.blo,m=>rpc("adm_bloquear",{p_email:b.dataset.blo,p_motivo:m})));
   $$("[data-des]").forEach(b=>b.onclick=async()=>{try{await rpc("adm_bloquear",{p_email:b.dataset.des,p_motivo:""});rSuper(V);toast("Cuenta desbloqueada.")}catch(e){toast(e.message)}});
   $$("[data-apl]").forEach(b=>b.onclick=()=>motivo("Aplicar el pago",m=>rpc("adm_revisar_pedido",{p_pedido:b.dataset.apl,p_aplicar:true,p_motivo:m})));
@@ -693,11 +695,11 @@ async function rLeer(){aplicarESW();const b=S.b,c=S.c;if(rLeer.k!=b+"."+c){lugSe
  $("#chkStrong").checked=S.strong;$("#lblStrong").style.display=(S.ver=="kjv"||S.par=="kjv")?"":"none";
  const T=$("#texto");T.style.fontSize=S.font+"px";const n=D[S.ver][b][c].length;const title=`<h2>${esc(LIB[b][0])} ${c+1}</h2>`;
  const col=v=>D[v][b][c].map((x,i)=>verseHTML(v,b,c,i,key(b,c,i))).join("");
- if(S.par&&S.par!=S.ver){T.innerHTML=title+`<div class="cols">`+D[S.ver][b][c].map((x,i)=>`<div>${i==0?`<div class="colh">${VER[S.ver]}</div>`:""}${verseHTML(S.ver,b,c,i,key(b,c,i))}</div><div>${i==0?`<div class="colh">${VER[S.par]}</div>`:""}${verseHTML(S.par,b,c,i,key(b,c,i))}</div>`).join("")+`</div>`}
+ if(S.par&&S.par!=S.ver){T.innerHTML=title+`<div class="cols">`+D[S.ver][b][c].map((x,i)=>`<div>${i==0?`<div class="colh">${esc(VER[S.ver])}</div>`:""}${verseHTML(S.ver,b,c,i,key(b,c,i))}</div><div>${i==0?`<div class="colh">${esc(VER[S.par])}</div>`:""}${verseHTML(S.par,b,c,i,key(b,c,i))}</div>`).join("")+`</div>`}
  else if(S.inter&&S.premium&&IN[b])T.innerHTML=title+D[S.ver][b][c].map((x,i)=>verseHTML(S.ver,b,c,i,key(b,c,i))+ilHTML(b,c,i)).join("");
  else T.innerHTML=title+`<p>${col(S.ver)}</p>`;
  T.classList.toggle("inter",!!(S.inter&&S.premium));$("#binter").classList.toggle("btn",!!(S.inter&&S.premium));$("#binter").classList.toggle("btn2",!(S.inter&&S.premium));
- T.innerHTML+=`<div class="nav2"><button id="p2">‹ Anterior</button><span class="muted">${VERL[S.ver]} · ${n} versículos</span><button id="n2">Siguiente ›</button></div>`;
+ T.innerHTML+=`<div class="nav2"><button id="p2">‹ Anterior</button><span class="muted">${esc(VERL[S.ver])} · ${n} versículos</span><button id="n2">Siguiente ›</button></div>`;
  $("#p2").onclick=$("#prev").onclick;$("#n2").onclick=$("#next").onclick;rLib();if(esw())T.scrollTop=0;rPanel()}
 $("#texto").onclick=e=>{const iw=e.target.closest(".iw");if(iw){dicc=iw.dataset.s;ptab="dicc";rPanel(true);return}const w=e.target.closest(".w");if(w){if(!plan("el diccionario hebreo y griego"))return;dicc=w.dataset.s;ptab="dicc";const vv=e.target.closest(".v");if(vv)sel=vv.dataset.k;marcarSel();rPanel(true);return}
  const v=e.target.closest(".v");if(!v)return;sel=sel==v.dataset.k&&window.innerWidth>1000?null:v.dataset.k;if(ptab=="dicc")ptab="vers";marcarSel();rPanel(true)};
@@ -723,7 +725,7 @@ async function rTab(P,ptab){if(esw()&&!S.premium&&["dicc","nota","per"].includes
   <p class="muted" style="margin:12px 0 0">Resaltar</p><div class="sw">${COLS.map((c,i)=>`<button style="background:${c}" data-h="${i+1}" aria-label="Color ${i+1}">${S.hl[sel]==i+1?"✓":""}</button>`).join("")}<button data-h="0" aria-label="Quitar resaltado">✕</button></div>
   ${(S.tags[sel]||[]).map(t=>`<span class="chip">#${esc(t)}</span>`).join("")}
   ${S.premium?(()=>{const w=palabras(b,c,v);return w.length?`<h3 style="margin-top:14px">En el original</h3><div class="il${b<39?" he":""}">${w.map(x=>`<button class="iw" data-s="${esc(x[3])}"><span class="o">${esc(x[0])}</span><span class="g">${esc(x[2])}</span></button>`).join("")}</div>`:""})():`<h3 style="margin-top:14px">En el original</h3><button class="btn2" id="vorig">🔒 Ver el hebreo o griego con el Plan Estudio</button>`}
-  <h3 style="margin-top:14px">Comparar versiones</h3>${Object.keys(VER).map(k=>`<div class="cmp"><b>${VERL[k]}</b>${esc(vtext(k,b,c,v))}</div>`).join("")}
+  <h3 style="margin-top:14px">Comparar versiones</h3>${Object.keys(VER).map(k=>`<div class="cmp"><b>${esc(VERL[k])}</b>${esc(vtext(k,b,c,v))}</div>`).join("")}
   ${(()=>{const cs=comentariosDe(b,c,v);return cs.length?`<h3 style="margin-top:14px">Comentarios</h3>`+cs.map(x=>`<div class="cmp"><b>${esc(x[0])}</b><span style="white-space:pre-wrap">${esc(x[1])}</span></div>`).join(""):""})()}
   <h3 style="margin-top:14px">Referencias cruzadas <span class="muted">(${xs.length})</span></h3>
   ${!S.premium&&xs.length?`<p class="muted">Este versículo tiene ${xs.length} referencias cruzadas.</p><button class="btn" id="vxr">🔒 Verlas con el Plan Estudio</button>`:xs.length?xs.map(x=>{const p=parseKey(x.split("-")[0]);return `<button class="xr" data-x="${x.split("-")[0]}"><b>${esc(refTxt(x))}</b> ${esc(vtext(S.ver=="kjv"?"kjv":S.ver,p.b,p.c,p.v).slice(0,140))}</button>`}).join(""):`<p class="muted">Este versículo no tiene referencias registradas.</p>`}
@@ -766,7 +768,7 @@ async function buscar(){const q=$("#q").value.trim(),R=$("#qres");if(!q){R.inner
   d[b].forEach((ch,c)=>ch.forEach((t,i)=>{const tt=sn?t:plain(t);if(tests[0](tt)){tot++;porLib[b]=(porLib[b]||0)+1;if(out.length<500)out.push([b,c,i,plain(t)])}}))}
  const mark=t=>{const s=esc(t);return hi?s.replace(new RegExp(hi.source.replace(/\[([^\]]+)\]/g,"[$1]"),"giu"),x=>`<mark>${x}</mark>`):s};
  $("#qlib").innerHTML=tot?`<h3>Por libro</h3>`+Object.entries(porLib).map(([b,n])=>`<span class="chip">${LIB[b][1]} ${n}</span>`).join(""):"";
- R.innerHTML=`<h3>${tot.toLocaleString("es-CO")} versículo${tot==1?"":"s"} ${sn?"con Strong "+esc(sn):"con «"+esc(q)+"»"}</h3><p class="muted">${VERL[v]}${tot>500?" · se muestran los primeros 500":""}</p>`+
+ R.innerHTML=`<h3>${tot.toLocaleString("es-CO")} versículo${tot==1?"":"s"} ${sn?"con Strong "+esc(sn):"con «"+esc(q)+"»"}</h3><p class="muted">${esc(VERL[v])}${tot>500?" · se muestran los primeros 500":""}</p>`+
   (tot?out.map(([b,c,i,t])=>`<div class="res" data-r="${b}.${c}.${i}"><b>${esc(LIB[b][0])} ${c+1}:${i+1}</b>${mark(t)}</div>`).join(""):`<div class="empty">Sin resultados. Pruebe con «Alguna de las palabras» o menos palabras.</div>`);
  R.querySelectorAll(".res").forEach(x=>x.onclick=()=>{const[b,c,i]=x.dataset.r.split(".").map(Number);if(S.ver!=v){S.ver=v}ir(b,c,i)})}
 /* estudios */
@@ -1087,13 +1089,13 @@ function rMas(){const n=Math.max(5,+(S.cupos||20));if(EB&&EB.rMas($("#v-mas")))r
 /* módulos de e-Sword */
 const MODS=[];
 const IDB={db:null,open(){return this.db?Promise.resolve(this.db):new Promise((res,rej)=>{try{const r=indexedDB.open("ebiblia",1);r.onupgradeneeded=()=>r.result.createObjectStore("mods",{keyPath:"id"});r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
- async tx(mode,f){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction("mods",mode),st=t.objectStore("mods"),r=f(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})},
+ async tx(mode,f){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction("mods",mode),st=t.objectStore("mods"),r=f(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error("El equipo no tiene espacio para guardarlo."))})},
  all(){return this.tx("readonly",s=>s.getAll())},put(m){return this.tx("readwrite",s=>s.put(m))},del(id){return this.tx("readwrite",s=>s.delete(id))}};
 function rtf(s){if(s==null)return"";s=String(s);
  s=s.replace(/\\'([0-9a-f]{2})/gi,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\u(-?\d+)\??/g,(m,n)=>String.fromCharCode(n<0?+n+65536:+n));
  s=s.replace(/\{[^{}]*\\super[^{}]*\}/g,"").replace(/\\(par|line)d?\b/g,"\n").replace(/\\[a-z]+-?\d* ?/gi,"").replace(/[{}]/g,"").replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"");
  return s.replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n").trim()}
-function registrar(m){if(m.tipo=="biblia"){VER[m.id]=m.abrev;VERL[m.id]=m.nombre+(String(m.id).startsWith("cat-")?"":" (importada)");D[m.id]=m.data}MODS.push(m)}
+function registrar(m){m.nombre=String(m.nombre||"").replace(/[<>"'`]/g,"");m.abrev=String(m.abrev||"").replace(/[<>"'`]/g,"");if(m.tipo=="biblia"){VER[m.id]=m.abrev;VERL[m.id]=m.nombre+(String(m.id).startsWith("cat-")?"":" (importada)");D[m.id]=m.data}MODS.push(m)}
 function pintarVer(){$("#segVer").innerHTML=Object.keys(VER).map(v=>`<button data-v="${esc(v)}" title="${esc(VERL[v])}">${esc(VER[v])}</button>`).join("");
  $("#selPar").innerHTML=`<option value="">Sin paralelo</option>`+Object.keys(VER).map(v=>`<option value="${esc(v)}">Paralelo: ${esc(VER[v])}</option>`).join("");
  $("#qv").innerHTML=Object.keys(VER).map(v=>`<option value="${esc(v)}">${esc(VERL[v])}</option>`).join("")}
