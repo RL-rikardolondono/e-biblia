@@ -3,6 +3,7 @@
 <head>
 <script src="config.js?v=048386"></script>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh https://skynetgenesis.com https://*.bold.co; connect-src 'self' https://*.neon.tech https://skynetgenesis.com https://esm.sh https://*.bold.co; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; frame-src https://*.bold.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://*.bold.co">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>e-Biblia · Estudio bíblico</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -268,7 +269,7 @@ nav.bot{display:none}
 <div id="toast" role="status"></div>
 <div id="modal"><div class="card" id="mbody"></div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="lib/jspdf.umd.min.js" defer></script>
 <script>
 {
 const LIB=[["Génesis","Gn"],["Éxodo","Ex"],["Levítico","Lv"],["Números","Nm"],["Deuteronomio","Dt"],["Josué","Jos"],["Jueces","Jue"],["Rut","Rt"],["1 Samuel","1S"],["2 Samuel","2S"],["1 Reyes","1R"],["2 Reyes","2R"],["1 Crónicas","1Cr"],["2 Crónicas","2Cr"],["Esdras","Esd"],["Nehemías","Neh"],["Ester","Est"],["Job","Job"],["Salmos","Sal"],["Proverbios","Pr"],["Eclesiastés","Ec"],["Cantares","Cnt"],["Isaías","Is"],["Jeremías","Jer"],["Lamentaciones","Lm"],["Ezequiel","Ez"],["Daniel","Dn"],["Oseas","Os"],["Joel","Jl"],["Amós","Am"],["Abdías","Abd"],["Jonás","Jon"],["Miqueas","Mi"],["Nahúm","Nah"],["Habacuc","Hab"],["Sofonías","Sof"],["Hageo","Hag"],["Zacarías","Zac"],["Malaquías","Mal"],["Mateo","Mt"],["Marcos","Mr"],["Lucas","Lc"],["Juan","Jn"],["Hechos","Hch"],["Romanos","Ro"],["1 Corintios","1Co"],["2 Corintios","2Co"],["Gálatas","Gá"],["Efesios","Ef"],["Filipenses","Fil"],["Colosenses","Col"],["1 Tesalonicenses","1Ts"],["2 Tesalonicenses","2Ts"],["1 Timoteo","1Ti"],["2 Timoteo","2Ti"],["Tito","Tit"],["Filemón","Flm"],["Hebreos","He"],["Santiago","Stg"],["1 Pedro","1P"],["2 Pedro","2P"],["1 Juan","1Jn"],["2 Juan","2Jn"],["3 Juan","3Jn"],["Judas","Jud"],["Apocalipsis","Ap"]];
@@ -312,7 +313,7 @@ const EB=EBC?(()=>{
   if(/JWT|token|401|permission denied/i.test(m))return "Su sesión venció. Ingrese de nuevo.";
   if(/Failed to fetch|NetworkError|Load failed|import/i.test(m))return "Sin conexión. Revise su internet e intente de nuevo.";
   return m.replace(/^.*?ERROR:\s*/,"")}
- async function neon(){if(NEON)return NEON;const m=await import("https://esm.sh/@neondatabase/neon-js@0.7.0-beta");NEON=m.createClient({auth:{url:EBC.AUTH_URL,allowAnonymous:true},dataApi:{url:EBC.DATA_URL}});return NEON}
+ async function neon(){if(NEON)return NEON;let m;try{m=await import("./lib/neon-js.mjs")}catch(e){m=await import("https://esm.sh/@neondatabase/neon-js@0.7.0-beta")}NEON=m.createClient({auth:{url:EBC.AUTH_URL,allowAnonymous:true},dataApi:{url:EBC.DATA_URL}});return NEON}
  async function rpc(fn,args){
   if(EBC.test){const r=await fetch(EBC.DATA_URL+"/rpc/"+fn,{method:"POST",headers:Object.assign({"content-type":"application/json"},TEST?{"x-test-user":TEST}:{}),body:JSON.stringify(args||{})});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(limpia(j&&j.message));if(j&&typeof j=="object"&&j.error&&Object.keys(j).length==1)throw new Error(j.error);return j}
   /* producción: token de la sesión pedido directo a Neon Auth (la librería a veces conserva el token anónimo tras ingresar) */
@@ -383,13 +384,21 @@ const EB=EBC?(()=>{
  async function cerrarSesion(){let ok=null;try{ok=await subirAhora()}catch(e){ok=false}if(ok===false&&!confirm("Hay cambios que todavía no se subieron a la nube. Si cierra la sesión se perderán en este equipo. ¿Cerrar de todas formas?"))return;await salir();limpiarLocal();ses=false;est=null;adm=null;lsS("eb_est",null);lsS("eb_sync",null);S.premium=false;pintarBarra();vista();toast("Sesión cerrada. Sus notas siguen guardadas en su cuenta.")}
 
  /* ---------- notas, resaltados, marcadores, temas, estudios, diario y planes en la nube ---------- */
- const KEYS=["hl","notes","bm","tags","est","plan","diario"];
- const misDatos=()=>{const o={};KEYS.forEach(k=>{if(S[k]!=null)o[k]=S[k]});return o};
+ const KEYS=["hl","notes","bm","tags","est","plan","diario","borr"];
+ const misDatos=()=>{podarBorr();const o={};KEYS.forEach(k=>{if(S[k]!=null)o[k]=S[k]});return o};
+ function borra(t,id){S.borr=S.borr||{};S.borr[t+"\u0001"+id]=Date.now()}
+ function podarBorr(){const B=S.borr;if(!B)return;const lim=Date.now()-90*864e5;Object.keys(B).forEach(k=>{const[t,id]=k.split("\u0001");const existe=t=="bm"?(S.bm||[]).includes(id):t=="est"?(S.est||[]).some(e=>String(e.id)==id&&(e.upd||0)>B[k]):S[t]&&S[t][id]!==undefined;if(existe||B[k]<lim)delete B[k]})}
  function mezclar(a,b){/* a tiene prioridad */const o={};
   ["hl","notes","tags","diario"].forEach(k=>{o[k]=Object.assign({},b[k]||{},a[k]||{})});
   o.bm=[...new Set([...(a.bm||[]),...(b.bm||[])])];
   const m={};(b.est||[]).forEach(e=>m[e.id]=e);(a.est||[]).forEach(e=>{if(!m[e.id]||(e.upd||0)>=(m[e.id].upd||0))m[e.id]=e});o.est=Object.values(m).sort((x,y)=>(y.upd||0)-(x.upd||0));
-  o.plan=a.plan||b.plan||null;if(a.plan&&b.plan&&a.plan.id==b.plan.id)o.plan=Object.assign({},a.plan,{done:Object.assign({},b.plan.done||{},a.plan.done||{})});return o}
+  o.plan=a.plan||b.plan||null;if(a.plan&&b.plan&&a.plan.id==b.plan.id)o.plan=Object.assign({},a.plan,{done:Object.assign({},b.plan.done||{},a.plan.done||{})});
+  /* lo que se borró en un equipo no vuelve a aparecer al juntar */
+  const B=Object.assign({},b.borr||{});Object.entries(a.borr||{}).forEach(([k,v])=>{if(!B[k]||v>B[k])B[k]=v});
+  Object.entries(B).forEach(([k,v])=>{const[t,id]=k.split("\u0001");
+   const enA=!(a.borr||{})[k]&&(t=="bm"?(a.bm||[]).includes(id):t=="est"?(a.est||[]).some(e=>String(e.id)==id&&(e.upd||0)>v):a[t]&&a[t][id]!==undefined);if(enA){delete B[k];return}
+   if(t=="bm")o.bm=o.bm.filter(x=>x!=id);else if(t=="est")o.est=o.est.filter(e=>!(String(e.id)==id&&(e.upd||0)<=v));else if(o[t])delete o[t][id]});
+  o.borr=B;return o}
  function ponerDatos(d){KEYS.forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});S.hl=S.hl||{};S.notes=S.notes||{};S.bm=S.bm||[];S.tags=S.tags||{};S.est=S.est||[];S.diario=S.diario||{};guardarLocal()}
  const guardarLocal=()=>{try{localStorage.setItem("biblia-ia-v1",JSON.stringify(S))}catch(e){}};
  async function bajarDatos(){if(!est||!est.registrado||est.superadmin)return;const sy=lsG("eb_sync",null);
@@ -716,8 +725,8 @@ async function rTab(P,ptab){if(esw()&&!S.premium&&["dicc","nota","per"].includes
  if(ptab=="nota"){P.innerHTML=`<h3>${esc(R)}</h3><p class="muted">Su nota queda guardada en este equipo y aparece en Mi biblioteca.</p><textarea id="tnota" placeholder="Escriba su reflexión, bosquejo o comentario…">${esc(S.notes[sel]||"")}</textarea>
   <p class="muted" style="margin:10px 0 4px">Temas (separados por coma)</p><input id="ttags" style="width:100%" value="${esc((S.tags[sel]||[]).join(", "))}" placeholder="fe, gracia, oración">
   <div class="row" style="margin-top:12px"><button class="btn" id="gnota">Guardar nota</button>${S.notes[sel]?`<button id="bnota">Borrar nota</button>`:""}</div>`;
-  $("#gnota").onclick=()=>{const t=$("#tnota").value.trim();if(t)S.notes[sel]=t;else delete S.notes[sel];const tg=$("#ttags").value.split(",").map(x=>x.trim()).filter(Boolean);if(tg.length)S.tags[sel]=tg;else delete S.tags[sel];save();rLeer();toast("Nota guardada en Mi biblioteca › Notas")};
-  if($("#bnota"))$("#bnota").onclick=()=>{delete S.notes[sel];save();rLeer();toast("Nota borrada")};return}
+  $("#gnota").onclick=()=>{const t=$("#tnota").value.trim();if(t)S.notes[sel]=t;else{delete S.notes[sel];borra("notes",sel)}const tg=$("#ttags").value.split(",").map(x=>x.trim()).filter(Boolean);if(tg.length)S.tags[sel]=tg;else{delete S.tags[sel];borra("tags",sel)}save();rLeer();toast("Nota guardada en Mi biblioteca › Notas")};
+  if($("#bnota"))$("#bnota").onclick=()=>{delete S.notes[sel];borra("notes",sel);save();rLeer();toast("Nota borrada")};return}
  await Promise.all(Object.keys(VER).map(load));await loadX();if(S.premium)try{await loadIN(b)}catch(e){}
  const xs=XR[sel]||[];
  P.innerHTML=`<h3>${esc(R)}</h3>
@@ -732,10 +741,10 @@ async function rTab(P,ptab){if(esw()&&!S.premium&&["dicc","nota","per"].includes
   <p class="muted" style="margin-top:8px">Fuente: OpenBible.info, ordenadas por relevancia.</p>`;
  $("#bimg").onclick=()=>imagenVers(sel);$("#bguia").onclick=()=>guia(sel);if($("#vorig"))$("#vorig").onclick=()=>plan("el interlineal hebreo y griego");
  P.querySelectorAll(".iw").forEach(x=>x.onclick=()=>{dicc=x.dataset.s;abrirTab("dicc")});
- $("#bbm").onclick=()=>{if(!plan("los marcadores"))return;const i=S.bm.indexOf(sel);if(i<0){S.bm.unshift(sel);toast("Marcador guardado en Mi biblioteca")}else S.bm.splice(i,1);save();rLeer()};
+ $("#bbm").onclick=()=>{if(!plan("los marcadores"))return;const i=S.bm.indexOf(sel);if(i<0){S.bm.unshift(sel);toast("Marcador guardado en Mi biblioteca")}else{S.bm.splice(i,1);borra("bm",sel)}save();rLeer()};
  $("#bcp").onclick=()=>{const t=vtext(S.ver,b,c,v)+" — "+R+" ("+VER[S.ver]+")";navigator.clipboard.writeText(t).then(()=>toast("Versículo copiado"),()=>toast("No se pudo copiar"))};
  $("#bins").onclick=()=>{if(plan("los estudios"))insertarEnEstudio(sel)};
- P.querySelectorAll(".sw button").forEach(x=>x.onclick=()=>{if(!plan("el resaltado de colores"))return;const h=+x.dataset.h;if(h)S.hl[sel]=h;else delete S.hl[sel];save();rLeer()});
+ P.querySelectorAll(".sw button").forEach(x=>x.onclick=()=>{if(!plan("el resaltado de colores"))return;const h=+x.dataset.h;if(h)S.hl[sel]=h;else{delete S.hl[sel];borra("hl",sel)}save();rLeer()});
  if($("#vxr"))$("#vxr").onclick=()=>plan("las referencias cruzadas");
  P.querySelectorAll(".xr").forEach(x=>x.onclick=()=>{const p=parseKey(x.dataset.x);ir(p.b,p.c,p.v)})}
 async function rDicc(P){if(!dicc){P.innerHTML=`<div class="empty">Toque una palabra en <b>אΩ Original</b> o en la versión <b>KJV</b> para ver su raíz hebrea o griega.<br><br>También puede escribir un número:</div><form id="fsn" class="row"><input id="isn" placeholder="H430 o G26" style="flex:1"><button class="btn">Ver</button></form>${MODS.some(m=>m.tipo=="diccionario")?`<h3 style="margin-top:16px">Mis diccionarios</h3><form id="fdi" class="row"><input id="idi" placeholder="Palabra, ej. gracia" style="flex:1"><button class="btn2">Buscar</button></form><div id="rdi"></div>`:""}`;
@@ -796,7 +805,7 @@ function rEstudios(){if(!S.premium){$("#listaE").innerHTML="";$("#editE").innerH
   const tb=$("#eb"),p=tb.selectionStart||tb.value.length;tb.value=tb.value.slice(0,p)+(p?"\n":"")+lab+" ("+VER[S.ver]+")\n«"+txt+"»\n"+tb.value.slice(p);$("#iref").value="";guarda("Cita insertada")};
  $("#epdf").onclick=()=>{guarda();pdfEstudio(e)};
  $("#ev").onclick=()=>{const t=esc($("#eb").value).replace(/\n/g,"<br>");$("#evista").innerHTML=`<div class="card" style="margin-top:12px;font:17px/1.6 'Source Serif 4',serif"><h3>${esc($("#et").value)}</h3>${t}</div>`};
- $("#ed").onclick=()=>modal(`<h3>¿Borrar «${esc(e.t)}»?</h3><p>Esta acción no se puede deshacer.</p><div class="row"><button class="btn" id="si">Sí, borrar</button><button id="no">Cancelar</button></div>`,()=>{$("#si").onclick=()=>{S.est=S.est.filter(x=>x.id!=e.id);estAct=null;save();cerrarM();rEstudios();toast("Estudio borrado")};$("#no").onclick=cerrarM})}
+ $("#ed").onclick=()=>modal(`<h3>¿Borrar «${esc(e.t)}»?</h3><p>Esta acción no se puede deshacer.</p><div class="row"><button class="btn" id="si">Sí, borrar</button><button id="no">Cancelar</button></div>`,()=>{$("#si").onclick=()=>{S.est=S.est.filter(x=>x.id!=e.id);borra("est",e.id);estAct=null;save();cerrarM();rEstudios();toast("Estudio borrado")};$("#no").onclick=cerrarM})}
 function modal(h,f){$("#mbody").innerHTML=`<button class="mcerrar" aria-label="Cerrar" onclick="document.getElementById('modal').style.display='none'">✕</button>`+h;$("#modal").style.display="flex";f&&f()}
 const cerrarM=()=>$("#modal").style.display="none";
 /* biblioteca */
@@ -917,7 +926,7 @@ async function rESW(){if(["vers","lug","per"].includes(ptab))tC=ptab;
  await Promise.all([rTab($("#eC"),tC),rTab($("#eD"),"dicc"),tE=="diario"?rDiario($("#eN")):rTab($("#eN"),"nota")])}
 function rDiario(P){if(!S.premium){P.innerHTML=lockMini("Diario espiritual");return}S.diario=S.diario||{};const f=P.dataset.f||new Date().toISOString().slice(0,10);
  P.innerHTML=`<div class="row"><input type="date" id="dfe" value="${f}"><button class="btn" id="dgu">Guardar</button></div><textarea id="dtx" style="margin-top:8px;min-height:140px" placeholder="Lo que Dios le habló hoy, oraciones, agradecimientos…">${esc(S.diario[f]||"")}</textarea><p class="muted">${Object.keys(S.diario).length} días escritos. Se guarda en este equipo.</p>`;
- $("#dfe").onchange=e=>{P.dataset.f=e.target.value;rDiario(P)};$("#dgu").onclick=()=>{const t=$("#dtx").value.trim();if(t)S.diario[f]=t;else delete S.diario[f];save();toast("Diario guardado")}}
+ $("#dfe").onchange=e=>{P.dataset.f=e.target.value;rDiario(P)};$("#dgu").onclick=()=>{const t=$("#dtx").value.trim();if(t)S.diario[f]=t;else{delete S.diario[f];borra("diario",f)}save();toast("Diario guardado")}}
 document.querySelectorAll("#eCom [data-e]").forEach(b=>b.onclick=()=>{if(b.dataset.e=="per"&&!S.premium){tC="per";rESW();return}tC=b.dataset.e;ptab=tC;rESW()});
 document.querySelectorAll("#eEdi [data-n]").forEach(b=>b.onclick=()=>{tE=b.dataset.n;rESW()});
 $("#besw").onclick=()=>{S.esw=!esw();save();aplicarESW();rLeer()};
@@ -1147,7 +1156,7 @@ function modsHTML(){return `<div class="card"><h2>Biblias gratuitas en español 
  <label class="btn" style="display:inline-flex;align-items:center;border-radius:10px;padding:10px 16px;cursor:pointer">Importar módulos<input type="file" id="fmod" multiple accept=".bblx,.cmtx,.dctx,.bbli,.cmti,.dcti,.mapx,.topx,.devx,.zip" style="display:none"></label>
  <div id="mlist" style="margin-top:10px">${MODS.length?MODS.map(m=>`<div class="item"><span><b>${esc(m.nombre)}</b> <span class="chip">${m.tipo}</span><br><span class="muted">${esc(m.abrev)} · ${esc(m.cuenta)}</span></span><button data-del="${esc(m.id)}">Quitar</button></div>`).join(""):`<p class="muted">Aún no ha importado módulos.</p>`}</div></div>`}
 let JSZ=null;
-async function cargarZip(){if(window.JSZip)return window.JSZip;if(!JSZ)JSZ=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";sc.onload=()=>ok(window.JSZip);sc.onerror=()=>no(new Error("No se pudo abrir el .zip; revise su conexión"));document.head.appendChild(sc)});return JSZ}
+async function cargarZip(){if(window.JSZip)return window.JSZip;if(!JSZ)JSZ=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="lib/jszip.min.js";sc.onload=()=>ok(window.JSZip);sc.onerror=()=>no(new Error("No se pudo abrir el .zip; revise su conexión"));document.head.appendChild(sc)});return JSZ}
 const EXT=/\.(bblx|cmtx|dctx|bbli|cmti|dcti|mapx|topx|devx)$/i;
 async function expandir(file){if(!/\.zip$/i.test(file.name))return [file];const Z=await cargarZip(),z=await Z.loadAsync(file),out=[];
  for(const n of Object.keys(z.files)){const e=z.files[n];if(!e.dir&&EXT.test(n))out.push(new File([await e.async("blob")],n.split("/").pop()))}
